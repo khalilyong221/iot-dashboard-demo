@@ -16,8 +16,8 @@ Digital Twin · Incident Intelligence · Knowledge Loop<br>
 
 <p align="center">
 
-**🌐 [Live Demo](https://khalilyong221.github.io/iot-dashboard-demo/) ·
-[3-Minute Walkthrough](https://khalilyong221.github.io/iot-dashboard-demo/demo.html)**
+**🌐 [Live Demo](https://khalilzheng.cn/iot-dashboard-demo/) ·
+[3-Minute Walkthrough](https://khalilzheng.cn/iot-dashboard-demo/demo.html)**
 
 </p>
 
@@ -61,14 +61,14 @@ storage and the pages can no longer share data. **Use a local server if you want
 full closed loop.**
 
 If it is your first visit, start from
-[`demo.html`](https://khalilyong221.github.io/iot-dashboard-demo/demo.html) —
+[`demo.html`](https://khalilzheng.cn/iot-dashboard-demo/demo.html) —
 8 steps that take you from one faulty device to a captured piece of knowledge.
 
 ---
 
 ## Live Demo and Entry Pages
 
-**🌐 https://khalilyong221.github.io/iot-dashboard-demo/**
+**🌐 https://khalilzheng.cn/iot-dashboard-demo/**
 
 | Entry | Page | Purpose |
 |---|---|---|
@@ -117,7 +117,7 @@ smart-home user console as a second branch.
 
 The point is not "one more dashboard". It is to push conventional monitoring three steps further:
 **anomalies can be explained, actions reach closure, and experience is retained**. Beyond device
-status there is a complete chain — offline device → AI hypotheses and evidence → P1/P2 work order →
+status there is a complete chain — offline device → AI hypotheses and evidence → prioritized work order →
 result written into the knowledge base → the next diagnosis prefers solutions already proven.
 
 面向工业设备运维场景的 IoT + AI 智能运营平台原型：把传统设备监控从"看得见"推进到
@@ -132,8 +132,8 @@ result written into the knowledge base → the next diagnosis prefers solutions 
 | Device Monitoring | 1,000-device picture; switch between Industrial Internet / Building Automation / Smart Home / All devices; live incident feed and daily snapshot | `index.html` |
 | Digital Twin Topology | Four-level asset tree (park → zone → gateway → device) linked to a force-directed graph; node inspector shows health, online count, last signal and blast radius | `pages/topology.html` |
 | Alerts and Incidents | Incident context sorted by risk score; reachable directly via `?device=` deep links | `pages/alerts.html` |
-| AI Root-Cause Analysis | Hypotheses ranked by probability + confidence + evidence chain (RSSI / temperature / last report / health); offline devices take a link-troubleshooting branch | `index.html#ai-section` |
-| Work Orders and Field Work | P1/P2 work-order state machine (In progress → Pending verification → Done), with totals, open count and average MTTR | `pages/maintenance.html` |
+| Diagnosis | Rule-based priorities using readings, last report and gateway peers | `index.html#ai-section` |
+| Work orders | Pending → Assigned → In progress → Verification → Done. Verification can send work back. | `pages/maintenance.html` |
 | Knowledge Loop | Results (root cause / fix / priority / hours) are written to the knowledge base; diagnosis recalls historical cases from the same zone and the same root cause | `pages/maintenance.html` |
 | Operations Analytics | Health trend, energy consumption, risk ranking | `pages/analytics.html` |
 | Nationwide Device Map | Province / city / county drill-down, devices coloured by status, click through to the record | `pages/china-map.html` |
@@ -177,18 +177,24 @@ parts that look like "made-up dummy data":
 - **Deterministic pseudo-randomness**: `mulberry32` plus slot shuffling (`slotPool`). The same seed
   always yields the same result, so screenshots, demos and regression runs all see the same devices —
   nothing "changes completely on refresh".
-- **Online rate matched to a real fleet**: 930 online / 45 warning / 25 offline in the industrial
-  domain (**93.0%**). An earlier version used a 400 / 200 / 400 split, which was far away from a real
-  fleet's online rate.
+- **Connectivity and health**. Initially 930 healthy and 45 reporting warnings are online (97.5% connected, 93.0% healthy). The remaining 25 are offline.
 - **Model, zone and status are independent**: originally all three were derived from the same
   `index % 5` step, so "every device in one zone shared one model and was offline". Model and status
   now each use their own shuffled slot table, while the overall ratio is preserved (so the headline
   numbers on the console do not drift).
-- **The AI is a rule-driven inference chain, not an LLM call**: status / RSSI / temperature / gateway
-  relationship → ranked hypotheses + confidence + recommended actions, then knowledge-base recall on
-  top. Every conclusion is therefore reproducible and explainable.
-- **Local storage**: the device model (storageKey `v6`), work orders (`iot-work-orders-v2`) and the
-  knowledge base (`iot-knowledge-base-v2`) all live in `localStorage`; clearing it resets the demo.
+- **Diagnosis**. Rules prioritize checks by telemetry and gateway evidence. There is no external model or real equipment.
+- **Persistence**. Devices, acknowledgements, orders and knowledge share one localStorage snapshot under `iot-dashboard-shared-model-v6`. The first write imports linked legacy orders and knowledge. State is local to this browser and origin.
+
+### Regression checks
+
+Use Node.js 22+, Playwright and local Chrome. Set `CHROME_PATH` to use a different Chromium executable.
+
+```sh
+npm install --no-save --package-lock=false playwright
+node --test --test-concurrency=1 tests/*.test.cjs
+```
+
+Screenshots below show an earlier build. See the [live demo](https://khalilzheng.cn/iot-dashboard-demo/demo.html) for current interactions.
 
 ---
 
@@ -198,7 +204,7 @@ The product UI and all screenshots below are in Chinese; each caption explains w
 
 ### IoT Operations Dashboard
 
-1,000 devices at 93.0% online, switchable between Industrial Internet / Building Automation /
+1,000 devices at 97.5% online, switchable between Industrial Internet / Building Automation /
 Smart Home / All devices; park-level device map, live incident feed, device asset table and the
 daily operations snapshot all fit on one screen.
 
@@ -221,10 +227,7 @@ inspector on the right shows health, online count and last signal, with blast ra
 
 ### AI Diagnosis Assistant
 
-A genuinely offline device as an example: 78% confidence, three root-cause hypotheses ranked by
-probability (gateway link down / wireless coverage degraded / device power loss), four recommended
-actions and an evidence chain — plus a recall of 1 historical case with the same root cause and a
-14-minute average MTTR.
+Rule scores rank checks. The panel shows gateway peers and related cases for comparison.
 
 <p align="center">
 
@@ -290,8 +293,7 @@ parameters, 8-hour trend, peer groups by site and by gateway, health score and A
 Diagnosis is differentiated by device state: offline devices get a fault reason plus three
 remediation steps; devices in a warning state are told "still reporting, but link quality has
 degraded"; healthy devices are given no fault reason at all. Any device can **generate a work
-order** — id / date / type / owner / hours go into the local work-order history, which also rolls
-up total orders, open count and average MTTR.
+order**. The profile and maintenance center share its history and reopen the existing order for the same active incident.
 
 <p align="center">
 

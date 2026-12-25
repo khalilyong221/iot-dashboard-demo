@@ -16,8 +16,8 @@ Digital Twin · Incident Intelligence · Knowledge Loop<br>
 
 <p align="center">
 
-**🌐 [在线预览](https://khalilyong221.github.io/iot-dashboard-demo/) ·
-[3 分钟演示动线](https://khalilyong221.github.io/iot-dashboard-demo/demo.html)**
+**🌐 [在线预览](https://khalilzheng.cn/iot-dashboard-demo/) ·
+[3 分钟演示动线](https://khalilzheng.cn/iot-dashboard-demo/demo.html)**
 
 </p>
 
@@ -59,14 +59,14 @@ python -m http.server 8000
 以 `file://` 直接打开时部分浏览器会限制本地存储、导致跨页数据读不到，
 **想完整走一遍闭环就用本地服务打开**。
 
-第一次看建议从 [`demo.html`](https://khalilyong221.github.io/iot-dashboard-demo/demo.html) 进：
+第一次看建议从 [`demo.html`](https://khalilzheng.cn/iot-dashboard-demo/demo.html) 进：
 8 步带你从一台异常设备走到知识沉淀。
 
 ---
 
 ## 在线预览与入口页
 
-**🌐 https://khalilyong221.github.io/iot-dashboard-demo/**
+**🌐 https://khalilzheng.cn/iot-dashboard-demo/**
 
 | 入口 | 页面 | 用途 |
 |---|---|---|
@@ -111,7 +111,7 @@ python -m http.server 8000
 一个面向工业设备运维场景的 **IoT + AI 智能运营平台原型**，另含一条面向家庭用户的全屋智能用户端支线。
 
 它要解决的不是"再加一块看板"，而是把传统设备监控往前推三步：**异常能解释、处置能闭环、经验能沉淀**。
-所以除了设备态势，这里还有一条完整链路——离线设备 → AI 根因假设与证据链 → P1/P2 工单 →
+所以除了设备态势，这里还有一条完整链路——离线设备 → AI 根因假设与证据链 → 分级工单 →
 处置结果写进知识库 → 下次诊断优先参考已被验证过的方案。
 
 An enterprise-level IoT operations platform prototype: device monitoring, digital twin topology,
@@ -127,8 +127,8 @@ with no backend.
 | 设备监控 | 1,000 台设备态势；按工业互联网 / 楼宇自控 / 智慧家居 / 全部设备切换场景域；实时事件流与运营快照 | `index.html` |
 | 数字孪生拓扑 | 园区 → 区域 → 网关 → 设备四级资产树，与力导向图联动；节点检查器给出健康度、在线数、最近信号与影响范围 | `pages/topology.html` |
 | 告警与事件 | 按风险分排序的事件上下文，可带 `?device=` 深链直接落到某台设备 | `pages/alerts.html` |
-| AI 根因分析 | 根因假设按概率排序 + 置信度 + 证据链（RSSI / 温度 / 最后上报 / 健康度）；离线设备走链路排查分支 | `index.html#ai-section` |
-| 工单与现场处置 | P1/P2 工单状态机（处理中 → 待验证 → 已完成），汇总累计单量、未关闭数与平均 MTTR | `pages/maintenance.html` |
+| 辅助诊断 | 根据最近上报、信号、温度和同网关设备状态给出排查顺序与建议 | `index.html#ai-section` |
+| 工单与现场处置 | 待处理 → 已分派 → 处理中 → 待验证 → 已完成。验证时可以退回处理 | `pages/maintenance.html` |
 | 知识闭环 | 处置结果（根因 / 方案 / 优先级 / 工时）写入知识库；AI 诊断时召回同区域、同根因的历史案例 | `pages/maintenance.html` |
 | 运营分析 | 健康趋势、能耗、风险排行 | `pages/analytics.html` |
 | 全国分布地图 | 省 / 市 / 县三级下钻，设备按状态着色，点设备直达详情 | `pages/china-map.html` |
@@ -170,15 +170,23 @@ Knowledge Loop
 
 - **确定性伪随机**：`mulberry32` + 槽位洗牌（`slotPool`）。同一份种子永远得到同一份结果，
   所以截图、演示、回归测试看到的都是同一批设备——不会出现"刷新一次全变了"。
-- **在线率对齐真实车队**：工业域 930 在线 / 45 异常 / 25 离线（**93.0%**）。
-  早期版本是 400 / 200 / 400 的四六开，跟真实车队的在线率差太远，已按真实水位调整。
+- **在线率与健康占比**。工业域初始为 930 台正常、45 台在线预警、25 台离线。在线率为 97.5%，正常设备占比为 93.0%。
 - **型号 / 片区 / 状态相互独立**：早期三者由同一个 `index % 5` 步长推导，
   结果是"某个片区的设备全是同一个型号、且全部离线"。现在型号与状态各用一张独立槽位表打散，
   而总体比例保持不变（所以驾驶舱头条数字不会漂）。
-- **AI 是规则驱动的推理链，不是大模型调用**：状态 / RSSI / 温度 / 网关关系 → 假设排序 + 置信度 +
-  建议动作，再叠加知识库召回。这样每次结论都可复现、可解释。
-- **本机存储**：设备模型（storageKey `v6`）、工单（`iot-work-orders-v2`）、
-  知识库（`iot-knowledge-base-v2`）都写在 `localStorage`，清掉即回到初始演示态。
+- **辅助诊断**。根据设备状态、上报时间、温度和同网关异常情况给出检查顺序，分数表示优先级。没有接入大模型或真实设备。
+- **本机存储**。设备、告警确认、工单和知识记录共用 localStorage 中的 `iot-dashboard-shared-model-v6`。首次操作会合并可关联设备的旧工单与历史案例。不同浏览器之间不共享数据。
+
+### 回归测试
+
+在项目根目录使用 Node.js 22+，安装 Playwright 并提供本机 Chrome（其他 Chromium 路径可用 `CHROME_PATH` 指定）。浏览器测试在隔离环境中读取本地页面。
+
+```sh
+npm install --no-save --package-lock=false playwright
+node --test --test-concurrency=1 tests/*.test.cjs
+```
+
+下文保留了早期版本截图。当前交互及统计以[在线演示](https://khalilzheng.cn/iot-dashboard-demo/demo.html)为准。
 
 ---
 
@@ -186,7 +194,7 @@ Knowledge Loop
 
 ### IoT Operations Dashboard
 
-1,000 台设备 / 93.0% 在线率，按工业互联网 · 楼宇自控 · 智慧家居 · 全部设备四个场景域切换；
+1,000 台设备 / 97.5% 在线率，按工业互联网 · 楼宇自控 · 智慧家居 · 全部设备四个场景域切换；
 园区设备态势图、实时事件流、设备资产表与今日运营快照都在同一屏内。
 
 <p align="center">
@@ -208,8 +216,7 @@ Knowledge Loop
 
 ### AI Diagnosis Assistant
 
-以一台真实离线设备为例：置信度 78%，三条根因假设按概率排序（网关侧连接中断 / 无线覆盖劣化 /
-设备断电），配四条建议动作与证据链，并召回知识库中相同根因 1 起、历史平均 MTTR 14 min 的处置经验。
+按规则排序可能原因，对照同网关的异常数量与历史案例。时间取自演示工单，现场结论需要另行核实。
 
 <p align="center">
 
@@ -272,8 +279,7 @@ Knowledge Loop
 
 诊断结论按设备状态区分：离线给出故障原因与三步处置建议，状态异常提示
 「仍在上报但通信质量下降」，运行正常则不再挂故障原因。任意设备可
-**一键生成工单**，编号 / 日期 / 类型 / 负责人 / 工时进入本机工单履历，
-并汇总累计单量、未关闭数与平均 MTTR。
+**一键生成工单**，档案与维护中心共享同一份记录。重复点击会定位到该事件的进行中工单。
 
 <p align="center">
 

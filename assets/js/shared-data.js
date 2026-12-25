@@ -261,11 +261,12 @@ const IoTShared = (() => {
         ? '该设备所属智能网关没有返回心跳，常见原因是网关断电或家庭网络中断。'
         : warn ? '设备上报了异常状态，可在用户端页面查看具体读数与建议。' : '',
       battery:(d.type === 'light' || d.type === 'aircon') ? 100 : 42 + ((i * 13) % 58),
-      restartCount:i % 2,
+      restartCount:d.restartCount ?? (i % 2),
       history:Array.from({length:8}, (_, k) => ({
         time:`${8 + k}:00`,
         temperature:hasTemp ? +(d.temp + ((k % 3) - 1) * 0.4).toFixed(1) : null
       })),
+      incidentVersion:d.incidentVersion || 0,
       _home:true
     };
   }
@@ -331,44 +332,86 @@ const IoTShared = (() => {
   const clone = value => structuredClone(value);
   const defaults = () => ({ version:6, devices:[...clone(fieldSeed), ...clone(buildingSeed), ...clone(homeSeed)], updatedAt:Date.now(), revision:1 });
 
-  function read(){
-    try {
-      const raw = localStorage.getItem(storageKey);
-      return raw ? JSON.parse(raw) : defaults();
-    } catch (error) {
-      console.warn('IoTShared read fallback', error);
-      return defaults();
-    }
+  // Cache one immutable snapshot per revision. Readers get detached copies.
+  const homeIndex = new Map(homeSeed.map((d,i) => [d.id,i]));
+  const shape = d => d.domain === 'home' ? toOpsShape(d,homeIndex.get(d.id)) : d;
+  const status = d => d.domain === 'home' ? (d.online === false ? 'offline' : d.alert ? 'warning' : 'online') : d.status;
+  let cached, index, serialized;
+  function install(value, raw) {
+    cached = value;
+    serialized = raw;
+    index = new Map(value.devices.map(d => [d.id,d]));
   }
-
-  function write(model){
-    const next = {...model, updatedAt:Date.now(), revision:(model.revision || 0) + 1};
-    localStorage.setItem(storageKey, JSON.stringify(next));
-    window.dispatchEvent(new CustomEvent('iot-model-change', {detail:next}));
+  function snapshot(refresh = false) {
+    if (cached && !refresh) return cached;
+    let raw;
+    try { raw = localStorage.getItem(storageKey); }
+    catch { if (cached) return cached; }
+    if (cached && raw === serialized) return cached;
+    let value;
+    try { value = JSON.parse(raw); } catch { /* fall back to demo data */ }
+    if (value?.version !== 6 || !Array.isArray(value.devices) || !value.devices.length ||
+        !value.devices.every(d => typeof d?.id === 'string' && ['field','home','building'].includes(d.domain)) ||
+        new Set(value.devices.map(d => d.id)).size !== value.devices.length) {
+      value = defaults();
+    }
+    install(value, raw);
+    return value;
+  }
+  const read = () => clone(snapshot());
+  const ensure = () => clone(snapshot(true));
+  function write(model) {
+    const previous = snapshot(true);
+    if (previous.revision !== model.revision) throw new Error('数据已更新，请刷新后重试');
+    const next = { ...model, updatedAt:Date.now(), revision:(Number(model.revision)||0)+1 };
+    for (const d of next.devices) {
+      const old = index.get(d.id);
+      if (old && status(old) !== status(d)) {
+        d.incidentVersion = (old.incidentVersion || 0) + 1;
+        if (next.operations) {
+          delete next.operations.ack[d.id];
+          delete next.operations.causes[d.id];
+        }
+      }
+    }
+    const raw = JSON.stringify(next);
+    localStorage.setItem(storageKey,raw);
+    install(clone(next),raw);
+    window.dispatchEvent(new CustomEvent('iot-model-change',{detail:next}));
     return next;
   }
-
-  function ensure(){
-    const model = read();
-    if(!localStorage.getItem(storageKey)) localStorage.setItem(storageKey, JSON.stringify(model));
-    return model;
+  function getAll(domain) {
+    return clone(snapshot().devices.filter(device => !domain || device.domain === domain));
   }
-
-  function getAll(domain){
-    return ensure().devices.filter(device => !domain || device.domain === domain).map(clone);
+  function getDevice(id) {
+    snapshot();
+    return clone(index.get(id) ?? null);
   }
-
-  function getDevice(id){
-    return ensure().devices.find(device => device.id === id) || null;
+  function getOpsDevice(id) {
+    const d = getDevice(id);
+    return d && shape(d);
   }
-
-  function updateDevice(id, patch){
+  function riskScore(d) {
+    const score = (d.status==='offline'?48:d.status==='warning'?26:4)
+      + Math.max(0,(-65-(d.rssi??-55))*1.4) + (d.restartCount||0)*4;
+    return Math.max(0,Math.min(100,Math.round(score)));
+  }
+  function updateDevices(changes) {
     const model = ensure();
-    const device = model.devices.find(item => item.id === id);
-    if(!device) return model;
-    Object.assign(device, patch);
-    return write(model);
+    const devices = new Map(model.devices.map(d => [d.id,d]));
+    let dirty = false;
+    for (const [id,patch] of changes) {
+      const d = devices.get(id);
+      if (!d) continue;
+      for (const [key,value] of Object.entries(patch)) {
+        if (['__proto__','id','domain','incidentVersion'].includes(key) || d[key] === value) continue;
+        d[key]=value;
+        dirty=true;
+      }
+    }
+    return dirty ? write(model) : model;
   }
+  function updateDevice(id,patch) { return updateDevices([[id,patch]]); }
 
   function executeCommand(id, command){
     const model = ensure();
@@ -436,8 +479,8 @@ const IoTShared = (() => {
   function getSceneDevices(key){
     const target = key || scene;
     if(target === 'building') return getAll('building');
-    if(target === 'home') return getAll('home').map((d, i) => toOpsShape(d, i));
-    if(target === 'all') return getAll().map((d, i) => d.domain === 'home' ? toOpsShape(d, i) : d);
+    if(target === 'home') return getAll('home').map(shape);
+    if(target === 'all') return getAll().map(shape);
     return getAll('field');
   }
 
@@ -448,25 +491,28 @@ const IoTShared = (() => {
      现在其实在线的设备。 */
   function getDemoCase(domain){
     const rank = d => d.status === 'offline' ? 0 : d.status === 'warning' ? 1 : 2;
-    return getAll(domain || 'field')
+    return getSceneDevices(domain || 'field')
       .sort((a, b) => rank(a) - rank(b)
         || (b.minutesSinceSeen || 0) - (a.minutesSinceSeen || 0)
         || (a.id < b.id ? -1 : 1))[0] || null;
   }
 
-  function reset(){
-    const model = defaults();
-    localStorage.setItem(storageKey, JSON.stringify(model));
-    window.dispatchEvent(new CustomEvent('iot-model-change', {detail:model}));
-    return model;
+  function reset() {
+    const fresh = defaults();
+    fresh.revision = snapshot(true).revision;
+    fresh.operations = cached.operations && clone(cached.operations);
+    return write(fresh);
   }
-
-  window.addEventListener('storage', event => {
-    if(event.key !== storageKey || !event.newValue) return;
-    try { window.dispatchEvent(new CustomEvent('iot-model-change', {detail:JSON.parse(event.newValue)})); } catch(error) {}
+  function sync() {
+    const old = cached;
+    if (snapshot(true) !== old) window.dispatchEvent(new CustomEvent('iot-model-change',{detail:read()}));
+  }
+  window.addEventListener('storage',event => {
+    if (event.key === storageKey || event.key === null) sync();
   });
+  window.addEventListener('pageshow',event => { if (event.persisted) sync(); });
 
-  return {storageKey, HOME_ROOMS, BUILDING_ZONES, BUILDING_TYPES, SCENES, ensure, read, write, getAll, getDevice, getFieldDevices, getBuildingDevices, getHomeDevices, getScene, getSceneMeta, setScene, getSceneDevices, getDemoCase, toOpsShape, updateDevice, updateFieldDevice, executeCommand, reset};
+  return {storageKey, HOME_ROOMS, BUILDING_ZONES, BUILDING_TYPES, SCENES, ensure, read, write, getOpsDevice, riskScore, updateDevices, getOperations:()=>clone(snapshot().operations), getAll, getDevice, getFieldDevices, getBuildingDevices, getHomeDevices, getScene, getSceneMeta, setScene, getSceneDevices, getDemoCase, toOpsShape, updateDevice, updateFieldDevice, executeCommand, reset};
 })();
 
 /* 顶层 const 不会挂到 window 上，但 demo.js / ai-operations.js / analytics.js /

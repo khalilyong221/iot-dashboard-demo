@@ -43,7 +43,8 @@ function showToast(text){
 
 const byType = (t) => devices.filter(d => d.type === t);
 const inRoom = (r) => devices.filter(d => r === '全部' || d.room === r);
-const bulk = (pred, patch) => devices.filter(pred).forEach(d => IoTShared.updateDevice(d.id, patch));
+const sceneChanges = [];
+const bulk = (pred, patch) => devices.filter(pred).forEach(d => sceneChanges.push([d.id, patch]));
 
 /* ───────── 读数 ───────── */
 
@@ -414,10 +415,10 @@ function runScene(name){
   const s = SCENES.find(x => x.n === name);
   if (!s) return;
   devices = IoTShared.getHomeDevices();
+  sceneChanges.length = 0;
   s.run();
-  devices = IoTShared.getHomeDevices();
-  render();
-  renderRooms();
+  try { IoTShared.updateDevices(sceneChanges); }
+  catch { showToast('场景未保存，请检查浏览器存储空间'); return; }
   showToast('“' + name + '”场景已执行 · ' + s.d);
 }
 

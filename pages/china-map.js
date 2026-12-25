@@ -17,7 +17,7 @@
   var GEO_DIR = '../assets/data/geo/';
   var SCENES = { field: '工业互联网', building: '楼宇自控', home: '智慧家居', all: '全域设备' };
   var STATUS_COLOR = { online: '#34d399', warning: '#fbbf24', offline: '#ff5f6d' };
-  var STATUS_TEXT = { online: '在线', warning: '异常', offline: '离线' };
+  var STATUS_TEXT = { online: '正常', warning: '异常', offline: '离线' };
   /* 省级业务权重：体现真实业务落点，同时保证全国均匀铺开（每个省级行政区至少 3 台） */
   var PROV_WEIGHT = {
     '440000': 100, '320000': 94, '330000': 88, '370000': 82, '410000': 66,
@@ -472,15 +472,15 @@
       total++;
       if (d.status === 'online') on++; else if (d.status === 'warning') warn++; else off++;
     });
-    var rate = total ? (on / total * 100).toFixed(1) : '0.0';
+    var rate = total ? ((on + warn) / total * 100).toFixed(1) : '0.0';
     var scope = lv === 0 ? '全国' : (lv === 1 ? state.path[0].name : state.path[1].name);
     box.innerHTML =
       '<div class="cn-sum-head"><p class="eyebrow">SCOPE SUMMARY</p><h3>' + scope + '</h3>' +
       '<span class="cn-scene-chip">' + (SCENES[state.scene] || '全域设备') + '</span></div>' +
       '<div class="cn-sum-grid">' +
       '<div class="cn-sum-cell"><span>设备总数</span><strong>' + total + '</strong><small>逻辑设备</small></div>' +
-      '<div class="cn-sum-cell"><span>在线</span><strong style="color:#34d399">' + on + '</strong><small>' + rate + '% 在线率</small></div>' +
-      '<div class="cn-sum-cell"><span>异常</span><strong style="color:#fbbf24">' + warn + '</strong><small>需关注</small></div>' +
+      '<div class="cn-sum-cell"><span>在线</span><strong style="color:#34d399">' + (on + warn) + '</strong><small>' + rate + '% 在线率</small></div>' +
+      '<div class="cn-sum-cell"><span>在线预警</span><strong style="color:#fbbf24">' + warn + '</strong><small>需关注</small></div>' +
       '<div class="cn-sum-cell"><span>离线</span><strong style="color:#ff7c82">' + off + '</strong><small>待恢复</small></div>' +
       '</div>' +
       statusBar(on, warn, off, total) +
@@ -498,7 +498,7 @@
     var html = '<div class="cn-block-head"><p class="eyebrow">DISTRIBUTION</p><h3>' + title + '</h3></div><div class="cn-rank-list">';
     rows.forEach(function (r, i) {
       var c = r.stat;
-      var onlineRate = c.total ? Math.round(c.online / c.total * 100) : 0;
+      var onlineRate = c.total ? Math.round((c.online + c.warning) / c.total * 100) : 0;
       var cls = c.offline ? 'bad' : c.warning ? 'warn' : 'ok';
       html += '<div class="cn-rank-row" data-adcode="' + r.adcode + '" data-drill="' + (r.children ? '1' : '0') + '">' +
         '<span class="cn-rank-no">' + String(i + 1).padStart(2, '0') + '</span>' +
@@ -941,6 +941,13 @@
     });
 
     loadDevices();
+    window.addEventListener('iot-model-change', function () {
+      // Refresh telemetry while preserving the current province and assigned map coordinates.
+      var fresh = new Map(SHARED().getSceneDevices(state.scene).map(function (d) { return [d.id,d]; }));
+      state.devices.forEach(function (d) { Object.assign(d,fresh.get(d.id)); });
+      render();
+      if (state.active) openCard(state.active);
+    });
     state.ready = true;
     resetToNation();
     bind();

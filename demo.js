@@ -1,44 +1,136 @@
 (() => {
-  const steps=[
-    '“我先从总览看系统健康度，再从风险设备进入事件上下文。”',
-    '“需要判断是区域性问题还是单点故障时，我会打开全国分布地图，按省市县下钻，看异常设备在空间上的聚集。”',
-    '“这里不是简单的设备列表，我会进入数字档案，把设备状态、信号和最近遥测放在同一个上下文里。”',
-    '“接下来进入事件中心，把异常从一个红点变成有等级、有证据、有生命周期的 Incident。”',
-    '“AI 在这里不是聊天装饰，而是基于 RSSI、温度、网关关系和历史案例给出根因假设。”',
-    '“如果怀疑网关或区域问题，我会打开拓扑，看故障的影响范围，而不是只看单台设备。”',
-    '“诊断确认后直接创建工单，设备上下文跟着事件走，减少人工二次录入。”',
-    '“工单完成后再把根因、解决方案和 MTTR 沉淀下来，让下一次 AI 判断有历史依据。”'
-  ];
-  let current=0;
-  const $=s=>document.querySelector(s);
-  const all=()=>document.querySelectorAll('.step');
+  'use strict';
 
-  /* 案例设备不写死 id：从共享资产模型取当前真正离线、且离线最久的那台。
-     否则一旦数据重新生成（比例调整、洗牌种子变化），动线就会指向一台其实在线的设备，
-     第 3 步"定位异常资产"打开的是一台健康设备，整个叙事直接断掉。 */
-  function device(){
-    return window.IoTShared?.getDemoCase?.('field')
-      || {id:'IOT-0001',name:'温度传感器 0001',zone:'A 区温室',gateway:'Gateway-A03',status:'offline'};
-  }
-  /* 页面里 6 处链接写成 device=__CASE__，加载后用真实案例设备编号替换 */
-  function applyLinks(id){
-    const token='__CASE__', enc=encodeURIComponent(id);
-    document.querySelectorAll('a[href*="'+token+'"]').forEach(a=>{
-      a.setAttribute('href', a.getAttribute('href').split(token).join(enc));
+  const $ = selector => document.querySelector(selector);
+  const stages = [
+    ['园区总览', '打开驾驶舱', 'index.html?scene=field',
+      '哪些设备需要跟进？', '选择工业场景，比较在线、异常和离线设备数量。下方的实时事件列出了需要跟进的设备。'],
+    ['地理分布', '打开分布地图', 'pages/china-map.html?scene=field',
+      '问题集中在哪个区域？', '在全国分布中按省、市、县逐级查看。对照设备规模和异常数量，避免仅凭告警总数判断哪个区域风险高。'],
+    ['设备档案', '查看档案', 'pages/device-detail.html?device=',
+      '设备最后一次上报是什么时候？', '查看设备的信号、供电和最近遥测。离线时，最近一次上报的温度不能代表当前读数。'],
+    ['告警核对', '进入告警', 'pages/alerts.html?device=',
+      '哪条告警对应这台设备？', '核对设备编号、严重程度和告警原因。确认事件后，记录仍需跟进。也可以从告警详情进入工单。'],
+    ['辅助诊断', '查看诊断', 'index.html?scene=field&device=',
+      '哪些线索支持这个判断？', '比较信号强度、电池余量和邻近设备状态。诊断结果来自预设规则，请先核实证据再决定如何处理。'],
+    ['网关拓扑', '查看拓扑', 'pages/topology.html?device=',
+      '同一个网关下还有其他异常吗？', '先核对当前设备所属网关，再看同一网关下的设备。多台设备同时离线，可能与共享链路有关。'],
+    ['工单跟进', '处理工单', 'pages/maintenance.html?device=',
+      '维修任务由谁接手？', '优先查看关联的未完成工单。没有记录时新建任务，确认分派后开始处理，处理完毕再提交验证。'],
+    ['复核归档', '查看处理结果', 'pages/maintenance.html?device=',
+      '是否可以结束这次维修？', '检查待验证工单的处理记录。问题仍在就退回处理，确认解决后再完成工单，回看记录中的故障原因和解决办法。']
+  ];
+  let current = 0;
+  let deviceId = '';
+  const two = n => String(n).padStart(2, '0');
+  const id = new URLSearchParams(location.search).get('device');
+  const stepLinks = stages.map(([name], index) => {
+    const item = document.createElement('li');
+    item.className = 'step';
+    item.dataset.step = index + 1;
+    const button = document.createElement('button');
+    const num = document.createElement('span');
+    num.textContent = two(index + 1);
+    button.append(num, name);
+    button.addEventListener('click', () => select(index));
+    const link = document.createElement('a');
+    link.setAttribute('aria-label', stages[index][1]);
+    link.title = stages[index][1];
+    link.textContent = '↗';
+    item.append(button,link);
+    $('#steps').append(item);
+    return item;
+  });
+
+  function select(index) {
+    current = index;
+    const [, action, , title, text] = stages[index];
+    stepLinks.forEach((item, i) => {
+      item.classList.toggle('active', i === index);
+      item.querySelector('button').setAttribute('aria-pressed', String(i === index));
     });
+    $('#progress').textContent = two(index+1) + ' / ' + two(stages.length);
+    $('#marker').style.width = (index+1) / stages.length * 100 + '%';
+    $('#step-tag').textContent = 'STEP ' + two(index+1) + '   /   ' + deviceId;
+    $('#step-title').textContent = title;
+    $('#talk-text').textContent = text;
+    $('#case-open').textContent = action + ' ↗';
+    $('#case-open').href = stepLinks[index].querySelector('a').href;
+    $('#next-step').textContent = index === stages.length-1 ? '重新开始 ↺' : '下一步 →';
   }
-  function render(){
-    const d=device();
-    all().forEach((el,i)=>el.classList.toggle('active',i===current));
-    $('#talk-text').textContent=steps[current];
-    $('#next-step').textContent=current===steps.length-1?'重新开始 ↺':'下一步 →';
-    $('#case-device').textContent=d.id;
-    $('#case-meta').textContent=`${d.name} · ${d.zone} · ${d.gateway||'Gateway'} · ${d.status==='offline'?`离线 ${d.minutesSinceSeen||0} 分钟`:'状态异常'}`;
-    $('#case-status').textContent=`当前步骤 ${current+1}/8 · ${['态势','分布','资产','事件','AI','拓扑','处置','知识'][current]}`;
+
+  const labels = { online:'正常', warning:'异常', offline:'离线' };
+  function plot(devices, selected) {
+    const totals = { online:0, warning:0, offline:0 };
+    const zones = new Map();
+    for (const d of devices) {
+      if (!zones.has(d.zone)) zones.set(d.zone,{online:0,warning:0,offline:0,total:0});
+      const zone = zones.get(d.zone);
+      zone.total++;
+      zone[d.status]++;
+      totals[d.status]++;
+    }
+    const rows = [];
+    for (const [key, zone] of zones) {
+      const row = document.createElement('div');
+      row.className = key === selected ? 'zone highlight' : 'zone';
+      const label = document.createElement('span');
+      label.textContent = key;
+      const graph = document.createElement('div');
+      graph.className = 'segments';
+      graph.setAttribute('role','img');
+      const desc = Object.keys(labels).map(k => {
+        const part = document.createElement('i');
+        part.className = k;
+        part.style.width = (zone[k] * 100 / zone.total) + '%';
+        graph.append(part);
+        return labels[k] + ' ' + zone[k];
+      }).join('，');
+      graph.setAttribute('aria-label',desc);
+      graph.title = desc;
+      const ratio = document.createElement('span');
+      ratio.textContent = (100 * zone.online / zone.total).toFixed(1) + '%';
+      ratio.title = '正常设备占比';
+      row.append(label,graph,ratio);
+      rows.push(row);
+    }
+    $('#plant').replaceChildren(...rows);
+    $('#totals').replaceChildren(...Object.keys(labels).map(k => {
+      const el = document.createElement('span');
+      el.className = k;
+      el.textContent = labels[k] + ' ' + totals[k].toLocaleString('zh-CN');
+      return el;
+    }));
   }
-  applyLinks(device().id);
-  render();
-  $('#next-step').addEventListener('click',()=>{current=(current+1)%steps.length;render();window.scrollTo({top:document.querySelector('.steps').offsetTop-24,behavior:'smooth'});});
-  all().forEach((el,i)=>el.addEventListener('click',e=>{if(e.target.closest('a'))return;current=i;render();}));
-  render();
+
+  function refresh(){
+    const model = window.IoTShared;
+    const devices = model.getFieldDevices();
+    // Keep the same device throughout a walkthrough, even if its alert is resolved.
+    const d = devices.find(item => item.id === (deviceId || id)) || model.getDemoCase('field');
+    plot(devices, d?.zone);
+    if(!d) {
+      $('#case-meta').textContent = '暂无工业设备，请进入驾驶舱查看其他场景。';
+      $('.route').hidden = true;
+      return;
+    }
+    $('.route').hidden = false;
+    deviceId = d.id;
+    const encoded = encodeURIComponent(deviceId);
+    stepLinks.forEach((item, i) => {
+      const target = stages[i][2] + (i >= 2 ? encoded : '') + (i === 4 ? '#ai-section' : '');
+      item.querySelector('a').href = target;
+    });
+    $('#incident-open').href = stepLinks[3].querySelector('a').href;
+    $('#step-device').href = stepLinks[6].querySelector('a').href;
+    $('#case-device').textContent = deviceId;
+    $('#case-meta').textContent = [d.name,d.zone,d.gateway].filter(Boolean).join('  ·  ');
+    $('#case-status').className = d.status;
+    $('#case-status').textContent = d.status === 'offline' ? '离线 ' + d.minutesSinceSeen + ' 分钟' : labels[d.status];
+    select(current);
+  }
+  $('#next-step').addEventListener('click', () => select((current+1)%stages.length));
+  refresh();
+  window.addEventListener('iot-model-change',refresh);
+  window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
 })();

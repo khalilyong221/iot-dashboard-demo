@@ -1,0 +1,44 @@
+.work-tools,.work-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.work-tools,.ops-message{margin:0 16px 12px}
+.work-tools input,.work-tools select,.filter-right select,.work-actions button,.work-actions a {
+  min-height:34px;padding:6px 10px;color:#c4daee;background:#102131;border:1px solid #2b445c;border-radius:6px;font:inherit;font-size:12px
+}
+.work-tools input{flex:1;min-width:120px}
+.ops-message,.work-desc details,.work-row .work-desc span{font-size:12px;color:#97b2c7;line-height:1.65;overflow-wrap:anywhere}
+.work-panel .work-row{grid-template-columns:minmax(150px,1fr) auto auto;gap:8px 14px;padding:16px}
+.work-panel .work-row .work-desc{grid-row:span 2}
+.work-panel .work-row b{font-size:14px;margin-top:4px}
+.work-panel .work-row .priority,.work-panel .work-row .work-status{display:block;font-size:12px;width:fit-content}
+.work-actions{grid-column:2/-1;justify-content:end;gap:6px}
+.work-actions button,.work-actions a,.work-desc summary{cursor:pointer}
+.work-actions .advance{background:#103737;color:#7beaca;border-color:#226459}
+.work-actions :hover,.work-desc a:hover{color:#fff;border-color:#6dcced}
+.work-desc summary{margin-top:5px;width:fit-content;color:#87bdf1}
+.work-desc a{color:#dcefff;text-decoration:none}
+.work-row .work-status.done,.chosen{background:#12343a}
+.filter-right{flex-wrap:wrap}
+.filter-right input{min-width:0;max-width:100%}
+#detail-body .detail-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+#detail-body .workflow-hint,.ai-cause small,.ai-action b{font-size:12px;line-height:1.6}
+@media(max-width:800px){
+  .work-panel .work-row{grid-template-columns:1fr auto auto;padding:12px 8px}
+  .work-panel .work-row .work-desc{grid-row:auto;grid-column:1/-1}
+  .work-panel .work-row .priority{grid-column:2;grid-row:1}
+  .work-panel .work-row .work-status{grid-column:3;grid-row:1}
+  .work-panel .work-row .work-desc{grid-column:1;min-width:0}
+  .work-actions{grid-column:1/-1;justify-content:start}
+  .work-actions button,.work-actions a{min-height:40px}
+  .work-tools input{width:100%}
+}
+
+.top-actions .link-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1}
+.work-panel .work-row .work-status{color:#b3cde3;white-space:nowrap}
+.work-panel .work-row .work-status.done{color:#7beaca}
+.plan-panel .knowledge{display:grid;gap:7px;border-top:1px solid #203445;padding:18px;color:#accaeb;font-size:13px;line-height:1.6}
+.plan-panel .knowledge span,.plan-panel .knowledge small{font-size:12px;color:#95abc2}
+@media(max-width:800px){
+  .work-panel .work-row{grid-template-columns:1fr auto;gap:10px}
+  .work-panel .work-row .work-desc{grid-column:1/-1;grid-row:2}
+  .work-panel .work-row .priority{grid-column:1}
+  .work-panel .work-row .work-status{grid-column:2}
+}

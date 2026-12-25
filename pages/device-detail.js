@@ -25,11 +25,6 @@
 
   /* 设备群视角：按片区（同站点）或按网关（跨片区同一汇聚点） */
   var PEER_SCOPE = 'zone';
-  /* 用户在本页新建的工单存本地，与确定性生成的履历合并展示 */
-  var WO_KEY = 'iot-workorders-v1';
-  var WO_TYPES = ['计划巡检', '故障处置', '传感器校准', '固件升级', '部件更换'];
-  var WO_OWNERS = ['李工', '陈工', '王工', '赵工', '刘工'];
-
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -72,61 +67,12 @@
   }
 
   /* ────────────────────────────── 工单履历 ────────────────────────────── */
-  function woSeedOf(str) {
-    var h = 2166136261;
-    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return function () {
-      h += 0x6D2B79F5;
-      var t = Math.imul(h ^ h >>> 15, 1 | h);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-  }
-  function p2(n) { return String(n).padStart(2, '0'); }
-  function localWOs() {
-    try { return JSON.parse(localStorage.getItem(WO_KEY) || '{}') || {}; } catch (e) { return {}; }
-  }
-  function saveLocalWOs(m) {
-    try { localStorage.setItem(WO_KEY, JSON.stringify(m)); } catch (e) { /* 忽略 */ }
-  }
-  /* 按设备编号确定性生成历史工单，保证刷新后履历一致 */
-  function historyWOs(d) {
-    var rnd = woSeedOf(d.id), n = 2 + Math.floor(rnd() * 3), out = [];
-    for (var i = 0; i < n; i++) {
-      var dt = new Date(Date.now() - Math.floor(4 + rnd() * 76) * 86400000);
-      out.push({
-        no: 'WO-' + String(dt.getFullYear()).slice(2) + p2(dt.getMonth() + 1) + p2(dt.getDate()) +
-          '-' + String(1000 + Math.floor(rnd() * 9000)),
-        date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()),
-        type: WO_TYPES[Math.floor(rnd() * WO_TYPES.length)],
-        owner: WO_OWNERS[Math.floor(rnd() * WO_OWNERS.length)],
-        hours: +(1 + rnd() * 6).toFixed(1),
-        state: '已关闭',
-        cause: d.offlineReason || (d.status === 'warning' ? '读数越限，现场复核后恢复正常' : '例行巡检，参数正常')
-      });
-    }
-    return out;
-  }
   function allWOs(d) {
-    var mine = (localWOs()[d.id] || []).slice();
-    var all = mine.concat(historyWOs(d));
-    all.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-    return all;
-  }
-  /* 一键生成工单：写入本地记录并立刻出现在履历顶部 */
-  function createWO(d) {
-    var dt = new Date();
-    var no = 'WO-' + String(dt.getFullYear()).slice(2) + p2(dt.getMonth() + 1) + p2(dt.getDate()) +
-      '-' + String(1000 + Math.floor(Math.random() * 9000));
-    var m = localWOs(), arr = m[d.id] || [];
-    arr.unshift({
-      no: no, date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()),
-      type: d.status === 'online' ? '计划巡检' : '故障处置',
-      owner: '待派单', hours: 0, state: '待派单', mine: true,
-      cause: d.offlineReason || (d.status === 'warning' ? '读数越限，待现场确认' : '例行巡检，参数正常')
-    });
-    m[d.id] = arr; saveLocalWOs(m);
-    return no;
+    return IoTOps.list(d.id).map(o=>({
+      no:o.no, state:o.state, date:new Date(o.createdAt).toLocaleDateString('zh-CN'),
+      type:o.title, cause:o.resolution || o.cause, mine:!o.no.startsWith('WO-DEMO'),
+      owner:o.priority, hours:o.mttr == null ? null : o.mttr/60
+    }));
   }
   function toast(msg) {
     var el = document.createElement('div');
@@ -327,10 +273,12 @@
     var woBtn = document.getElementById('dd-wo-create');
     if (woBtn) {
       woBtn.addEventListener('click', function () {
-        var no = createWO(d);
+        var ticket;
+        try { ticket=IoTOps.create(d.id); }
+        catch { toast('工单未保存，请检查浏览器存储空间');return; }
         var box = document.getElementById('dd-wo');
         if (box) box.innerHTML = woHtml(d);
-        toast('已生成工单 ' + no + ' · 状态：待派单');
+        toast('关联工单 ' + ticket.no + ' · ' + ticket.state);
       });
     }
 
@@ -339,16 +287,17 @@
 
   function woHtml(d) {
     var list = allWOs(d);
-    var closed = list.filter(function (w) { return w.state === '已关闭'; });
+    var closed = list.filter(function (w) { return w.state === '已完成'; });
     var open = list.length - closed.length;
-    var mttr = closed.length
-      ? (closed.reduce(function (a, w) { return a + w.hours; }, 0) / closed.length).toFixed(1) : '--';
+    var timed = closed.filter(w => w.hours != null);
+    var mttr = timed.length
+      ? (timed.reduce(function (a, w) { return a + w.hours; }, 0) / timed.length).toFixed(2) : '--';
     var rows = list.slice(0, 8).map(function (w) {
       return '<div class="dd-wo-row' + (w.mine ? ' mine' : '') + '">' +
         '<div class="dd-wo-top"><span class="dd-wo-no">' + esc(w.no) + '</span>' +
-        '<em class="dd-wo-state' + (w.state === '已关闭' ? '' : ' open') + '">' + esc(w.state) + '</em></div>' +
+        '<em class="dd-wo-state' + (w.state === '已完成' ? '' : ' open') + '">' + esc(w.state) + '</em></div>' +
         '<div class="dd-wo-meta"><span>' + esc(w.date) + '</span><span>' + esc(w.type) + '</span>' +
-        '<span>' + esc(w.owner) + '</span><span>' + (w.hours ? w.hours + ' h' : '—') + '</span></div>' +
+        '<span>' + esc(w.owner) + '</span><span>' + (w.hours != null ? w.hours.toFixed(2) + ' h' : '—') + '</span></div>' +
         '<p class="dd-wo-cause">' + esc(w.cause) + '</p></div>';
     }).join('');
     if (!list.length) return '<div class="dd-empty">暂无工单记录，可点击下方「一键生成工单」创建。</div>';
@@ -451,6 +400,7 @@
     if (!d) { renderMissing(); return; }
     render(d);
   }
+  window.addEventListener('iot-model-change',boot);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

@@ -1,5 +1,13 @@
 # AIoT Operations Platform 系统架构说明
 
+## 浏览器中的运行流程
+
+1. `assets/js/shared-data.js` 用固定种子生成工业、楼宇和家庭设备。按 ID 建立索引，为不同场景提供一致的设备视图。工业场景中在线包含正常与预警，初始为 (930 + 45) / 1000。驾驶舱、地图、拓扑和分析页共用这些状态。
+2. `pages/alerts.js` 按场景和设备定位事件。`assets/js/ai-operations.js` 结合遥测、同网关设备和历史案例给出排查建议。确认事件、记录原因及新建工单分别操作。
+3. `assets/js/knowledge-loop.js` 提供 IoTOps。工单按设备和事件版本复用，推进时核对原状态，待验证可退回。只有事件版本仍匹配，复核通过才模拟恢复。每个已关闭工单最多写入一次知识记录。
+4. 设备和 operations 写入同一个 localStorage 快照。页面通过 iot-model-change 更新，其他同源标签页通过 storage 事件刷新。写入前核对修订号。这是单浏览器演示，多用户并发需要服务端事务、鉴权和审计。
+5. 用 HTTP 服务打开 demo.html。若要重复一次初始案例，可使用新建的浏览器隐私窗口。运行测试的方法见 README。
+
 ## 1. 项目定位
 
 AIoT Operations Platform 是一个面向工业物联网场景的智能运维平台 Demo。
