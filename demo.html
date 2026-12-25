@@ -29,10 +29,10 @@
         <div class="subject">
           <strong id="case-device"></strong><span id="case-status"></span>
         </div>
-        <p id="case-meta">正在读取工业设备…</p>
+        <p id="case-meta" role="status">正在读取工业设备…</p>
         <div class="actions">
-          <a class="action primary" id="incident-open" href="pages/alerts.html">进入告警中心 →</a>
-          <a class="action" id="step-device" href="pages/maintenance.html">查看工单</a>
+          <a class="action primary" id="incident-open">进入告警中心 →</a>
+          <a class="action" id="step-device">查看工单</a>
         </div>
       </div>
       <div class="telemetry">
@@ -41,7 +41,7 @@
         <div class="legend" id="totals"></div>
       </div>
     </section>
-    <section class="route">
+    <section class="route" hidden>
       <div class="figure-head">
         <h2>跟着设备走一遍</h2>
         <span id="progress"></span>

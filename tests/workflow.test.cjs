@@ -11,13 +11,28 @@ test('alarm, diagnosis, ticket and profile stay linked across pages and tabs',as
     c.setDefaultTimeout(4200);
     const errors=[];
     c.on('weberror',e=>errors.push(e.error().message));
-    await c.route('**/*',route=>{
+    let resume;
+    const delayed = new Promise(resolve=>{resume=resolve});
+    await c.route('**/*',async route=>{
       const url=route.request().url();
       if(!url.startsWith(base)) return route.abort();
+      if(url===base+'demo.js')await delayed;
       const file=path.resolve(root,url.slice(base.length).split('?')[0]||'index.html');
       return file.startsWith(root+path.sep)?route.fulfill({path:file}):route.abort();
     });
     const p=await c.newPage();
+    await p.goto(base+'demo.html',{waitUntil:'commit'});
+    await p.waitForSelector('#incident-open',{state:'attached'});
+    try {
+      assert.equal(await p.locator('#incident-open[href],#step-device[href]').count(),0);
+      assert.equal(await p.isVisible('.route'),false);
+    } finally {resume()}
+    await p.waitForLoadState('load');
+    const selected=await p.innerText('#case-device');
+    assert.match(selected,/^IOT-\d+$/);
+    for(const item of ['#incident-open','#step-device']){
+      assert.equal(new URL(await p.getAttribute(item,'href'),base).searchParams.get('device'),selected);
+    }
     await p.goto(base+'pages/alerts.html');
     const id=await p.evaluate(()=>IoTShared.getFieldDevices().filter(d=>d.status==='offline')[4].id);
     await p.goto(base+'pages/alerts.html?device='+id);

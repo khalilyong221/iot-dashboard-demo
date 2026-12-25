@@ -53,6 +53,7 @@ h2 { font-size:18px;font-weight:600 }
 .segments .online { background:linear-gradient(95deg,#239890,#47d3bc) }
 .legend { border-top:1px solid #233949;padding-top:14px;font-size:12px;color:#bdd2e3;gap:18px;flex-wrap:wrap }
 .legend span::before,#case-status::before { content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tone);margin-right:7px;vertical-align:1px }
+.intro a.action:not([href]) { visibility:hidden }
 .route { padding:30px 0 44px;border-top:1px solid var(--line) }
 .rail { margin:17px 0 23px;height:2px;background:#1e3347 }
 #marker { background:var(--accent);height:100%;transition:width .25s }

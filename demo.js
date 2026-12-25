@@ -110,6 +110,8 @@
     const d = devices.find(item => item.id === (deviceId || id)) || model.getDemoCase('field');
     plot(devices, d?.zone);
     if(!d) {
+      $('#incident-open').removeAttribute('href');
+      $('#step-device').removeAttribute('href');
       $('#case-meta').textContent = '暂无工业设备，请进入驾驶舱查看其他场景。';
       $('.route').hidden = true;
       return;
