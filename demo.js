@@ -4,13 +4,13 @@
   const $ = selector => document.querySelector(selector);
   const stages = [
     ['园区总览', '打开驾驶舱', 'index.html?scene=field',
-      '哪些设备需要跟进？', '选择工业场景，比较在线、异常和离线设备数量。下方的实时事件列出了需要跟进的设备。'],
+      '哪个区域离线最多？', '在「区域排查」里点选一行，查看该区的告警队列和设备列表。点一条告警进入告警中心，回到总览选「全部区域」可比较其他区域。'],
     ['地理分布', '打开分布地图', 'pages/china-map.html?scene=field',
-      '问题集中在哪个区域？', '在全国分布中按省、市、县逐级查看。对照设备规模和异常数量，避免仅凭告警总数判断哪个区域风险高。'],
+      '想按地理位置查设备？', '全国分布支持按省、市、县逐级查看。对照各地设备总数和离线数量，看看哪些地方离线比例更高。'],
     ['设备档案', '查看档案', 'pages/device-detail.html?device=',
       '设备最后一次上报是什么时候？', '查看设备的信号、供电和最近遥测。离线时，最近一次上报的温度不能代表当前读数。'],
     ['告警核对', '进入告警', 'pages/alerts.html?device=',
-      '哪条告警对应这台设备？', '核对设备编号、严重程度和告警原因。确认事件后，记录仍需跟进。也可以从告警详情进入工单。'],
+      '哪些告警要先处理？', '队列优先显示待确认的告警。P1 表示离线超过 60 分钟，P2 表示其余离线，P3 表示在线预警。核对设备编号后确认事件，再跟进工单。'],
     ['辅助诊断', '查看诊断', 'index.html?scene=field&device=',
       '哪些线索支持这个判断？', '比较信号强度、电池余量和邻近设备状态。诊断结果来自预设规则，请先核实证据再决定如何处理。'],
     ['网关拓扑', '查看拓扑', 'pages/topology.html?device=',
@@ -59,7 +59,7 @@
     $('#next-step').textContent = index === stages.length-1 ? '重新开始 ↺' : '下一步 →';
   }
 
-  const labels = { online:'正常', warning:'异常', offline:'离线' };
+  const labels = { online:'正常', warning:'在线预警', offline:'离线' };
   function plot(devices, selected) {
     const totals = { online:0, warning:0, offline:0 };
     const zones = new Map();

@@ -25,19 +25,39 @@
         <p class="note">作品使用浏览器模拟 IoT 数据流与交互，用于展示产品设计、业务抽象与 AI 协作开发能力；真实版可接入 MQTT / HTTP / WebSocket / 数据库。</p>
       </div>
       <div class="hero-screen">
-        <div class="screen-head"><span>IoT Control Center</span><span>● LIVE</span></div>
-        <div class="screen-stats"><div><small>设备总数</small><strong>1,000</strong><em>ASSETS</em></div><div><small>在线率</small><strong>93.0%</strong><em class="ok">ONLINE</em></div><div><small>异常设备</small><strong>45</strong><em class="warn">RISK</em></div><div><small>活动告警</small><strong>70</strong><em class="bad">INCIDENT</em></div></div>
-        <div class="screen-grid"><div class="mini-map"><span class="zone za">A</span><span class="zone zb">B</span><span class="zone zc">C</span><span class="zone zd">D</span><span class="pin p1"></span><span class="pin p2"></span><span class="pin p3"></span><span class="pin p4"></span><span class="pin p5"></span><span class="pin p6"></span></div><div class="chart"><div class="chart-title">NETWORK / 24H</div><div class="line l1"></div><div class="line l2"></div><div class="line l3"></div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div></div>
-        <div class="screen-row"><div><small>ENERGY</small><strong>2,480 <span>kWh</span></strong></div><div><small>AI INSIGHTS</small><strong>03</strong></div><div><small>KNOWLEDGE CASES</small><strong>06</strong></div></div>
+        <div class="screen-head"><span>工业园区 · 运维总览</span><span>● 模拟数据</span></div>
+        <div class="screen-stats">
+          <div><small>设备总数</small><strong id="preview-total">—</strong><em>ASSETS</em></div>
+          <div><small>在线率</small><strong id="preview-rate">—</strong><em class="ok">ONLINE</em></div>
+          <div><small>离线设备</small><strong id="preview-offline">—</strong><em class="bad">OFFLINE</em></div>
+          <div><small>在线预警</small><strong id="preview-warning">—</strong><em class="warn">WARNING</em></div>
+        </div>
+        <div class="screen-grid">
+          <section class="preview-group">
+            <h3>区域排查 <a href="../index.html?scene=field">查看总览 ↗</a></h3>
+            <div class="preview-row"><span>区域</span><span>离线</span><span>预警</span></div>
+            <div id="preview-zones"></div>
+          </section>
+          <section class="preview-group">
+            <h3>告警队列 <a href="alerts.html?scene=field&amp;status=all" id="preview-alerts">查看全部 ↗</a></h3>
+            <div class="preview-row"><span>设备编号</span><span>优先级</span><span>状态</span></div>
+            <div id="preview-queue"></div>
+          </section>
+        </div>
+        <div class="screen-row">
+          <div><small>P1 · 离线超 60 分钟</small><strong id="preview-p1">—</strong></div>
+          <div><small>P2 · 其余离线</small><strong id="preview-p2">—</strong></div>
+          <div><small>P3 · 在线预警</small><strong id="preview-p3">—</strong></div>
+        </div>
       </div>
     </section>
 
     <section class="section" id="modules">
       <div class="section-title"><p class="kicker">PRODUCT MODULES</p><h2>不是一个“大屏”，而是一套产品逻辑</h2><p>围绕资产、状态、异常、分析、处置、复盘组织产品，让每个页面都能把用户带到下一步动作。</p></div>
       <div class="module-grid">
-        <a class="module-card" href="../index.html"><span class="num">01</span><div class="icon">⌁</div><h3>总览驾驶舱</h3><p>设备规模、在线率、实时告警、网络健康与运营指标，快速建立全局态势。</p><b>实时态势 · 统一入口</b></a>
+        <a class="module-card" href="../index.html"><span class="num">01</span><div class="icon">⌁</div><h3>总览驾驶舱</h3><p>先找出离线最多的区域，点选一行，查看该区域的告警队列和设备列表。</p><b>区域排查 · 设备档案</b></a>
         <a class="module-card" href="topology.html"><span class="num">02</span><div class="icon">◉</div><h3>资产拓扑</h3><p>园区 → 区域 → 网关 → 设备，结合节点状态与影响范围定位故障传播路径。</p><b>资产层级 · Blast Radius</b></a>
-        <a class="module-card" href="alerts.html"><span class="num">03</span><div class="icon">!</div><h3>告警中心</h3><p>把异常从“红点提示”变成发现、分级、确认、诊断、处置与恢复的事件生命周期。</p><b>Incident Lifecycle</b></a>
+        <a class="module-card" href="alerts.html"><span class="num">03</span><div class="icon">!</div><h3>告警中心</h3><p>从待确认的告警开始，核对设备编号与同网关设备的状态，再决定如何处理。</p><b>告警确认 · 工单跟进</b></a>
         <a class="module-card" href="analytics.html"><span class="num">04</span><div class="icon">↗</div><h3>运营分析</h3><p>围绕 Availability、OEE、MTBF、MTTR 与能耗，提供趋势、对比与运营判断。</p><b>KPI · Trend · Decision</b></a>
         <a class="module-card ai" href="../index.html#ai-section"><span class="num">05</span><div class="icon">AI</div><h3>AI 根因诊断</h3><p>聚合离线时长、RSSI、温度、网关、历史事件等证据，形成假设、置信度与下一步建议。</p><b>Evidence · Hypothesis · Action</b></a>
         <a class="module-card knowledge" href="maintenance.html"><span class="num">06</span><div class="icon">↻</div><h3>知识闭环</h3><p>工单完成后沉淀根因、处置方案、优先级与 MTTR，让历史案例反过来影响下一次诊断。</p><b>Resolve · Learn · Reuse</b></a>
@@ -71,6 +91,8 @@
   </main>
   <footer>IoT + AI · Product Case 2026 · Designed as a portfolio showcase</footer>
   <script src="../assets/js/shared-data.js"></script>
+  <script src="../assets/js/knowledge-loop.js"></script>
+  <script src="../assets/js/dashboard-enhance.js"></script>
   <script src="portfolio.js"></script>
 </body>
 </html>

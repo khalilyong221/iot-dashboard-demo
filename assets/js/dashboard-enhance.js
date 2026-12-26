@@ -59,5 +59,30 @@
       a.href=url.href;
     });
   }
-  window.DashboardStats={escape,pct,ratio,measure,regions,energy,series,profile,syncLinks};
+  function triage(rows,ack={}){
+    const byZone=new Map();
+    for(const d of rows){
+      if(!byZone.has(d.zone))byZone.set(d.zone,{gateways:new Set(),devices:[],incidents:[],pending:0});
+      const group=byZone.get(d.zone);
+      group.gateways.add(d.gateway);
+      group.devices.push(d);
+    }
+    // Acknowledgement does not resolve an alarm. Count all active incidents in the chart.
+    const incidents=rows.filter(d=>d.status!=='online').sort((a,b)=>
+      Number(Boolean(ack[a.id]))-Number(Boolean(ack[b.id])) ||
+      IoTOps.priority(a).localeCompare(IoTOps.priority(b)) ||
+      b.minutesSinceSeen-a.minutesSinceSeen || a.id.localeCompare(b.id)
+    );
+    let pending=0;
+    for(const d of incidents){
+      const group=byZone.get(d.zone);
+      group.incidents.push(d);
+      if(!ack[d.id]){group.pending++;pending++;}
+    }
+    const zones=Array.from(byZone,([zone,g])=>({
+      zone,...measure(g.devices),gateways:Array.from(g.gateways),pending:g.pending,incidents:g.incidents
+    })).sort((a,b)=>b.offline-a.offline || b.warning-a.warning || a.zone.localeCompare(b.zone,'zh-CN'));
+    return {zones,incidents,pending};
+  }
+  window.DashboardStats={escape,pct,ratio,measure,regions,energy,series,profile,syncLinks,triage};
 })();

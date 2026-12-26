@@ -1,43 +1,61 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Incident Center · IoT Control</title><link rel="stylesheet" href="../assets/css/dashboard-v2.css"/><link rel="stylesheet" href="alerts.css"/><link rel="stylesheet" href="../assets/css/ai-operations.css"/><link rel="stylesheet" href="../assets/css/knowledge-loop.css"/><link rel="stylesheet" href="../assets/css/workflow.css"/></head><body><div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">IO</div>
-<div><strong>IO CONTROL</strong><span>AI OPERATIONS CENTER</span></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>告警中心 · IoT Control</title><link rel="stylesheet" href="../assets/css/dashboard-v2.css"/><link rel="stylesheet" href="alerts.css"/><link rel="stylesheet" href="../assets/css/ai-operations.css"/><link rel="stylesheet" href="../assets/css/knowledge-loop.css"/><link rel="stylesheet" href="../assets/css/workflow.css"/></head><body><div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">IO</div>
+<div><strong>IoT CONTROL</strong><span>AI OPERATIONS CENTER</span></div>
 </div>
 <nav class="nav"><a class="nav-item" href="../index.html"><span>▦</span>总览</a><a class="nav-item" href="../index.html#devices"><span>◉</span>设备 <b id="nav-device-count">1000</b></a><a class="nav-item active" href="alerts.html"><span>!</span>告警 <b id="nav-alert-count">0</b></a><a class="nav-item" href="maintenance.html"><span>☷</span>工单</a><a class="nav-item" href="analytics.html"><span>◒</span>分析</a><a class="nav-item" href="topology.html"><span>⌖</span>拓扑</a><a class="nav-item" href="china-map.html"><span>▩</span>全国设备分布</a><a class="nav-item ai-nav" href="../index.html#ai-section"><span>AI</span>AI 助手</a><a class="nav-item" href="../demo.html"><span>▶</span>3 分钟演示</a><a class="nav-item" href="../iot-monitor-center.html"><span>⊞</span>监控中心</a></nav>
 <div class="side-status"><span class="pulse"></span><div><strong>平台运行正常</strong><small>本地模拟数据</small></div>
 </div>
 <div class="side-footer">PORTFOLIO BUILD · 2026</div>
 </aside>
-<main class="main"><header class="topbar"><div><p class="eyebrow">INCIDENTS / COMMAND / RESPONSE</p><h1>告警与事件中心</h1><p class="top-desc">从异常检测到确认、诊断、处置与关闭，完整呈现事件生命周期</p></div>
+<main class="main"><header class="topbar"><div><p class="eyebrow">INCIDENTS</p><h1>告警中心</h1><p class="top-desc">按区域排查异常，核对同网关状态并跟进工单。</p></div>
 <div class="top-actions"><span class="live"><i></i>模拟数据</span><span class="clock" id="clock">--</span><a aria-label="返回驾驶舱" class="icon-btn link-btn" href="../index.html">⌂</a></div>
 </header>
-<section class="incident-kpis"><div class="panel incident-kpi"><span>ACTIVE INCIDENTS</span><strong id="active-count">0</strong><small>当前需要处置</small></div>
-<div class="panel incident-kpi"><span>CRITICAL</span><strong id="critical-count">0</strong><small>优先级 P1</small></div>
-<div class="panel incident-kpi"><span>ACKNOWLEDGED</span><strong id="ack-count">0</strong><small>已确认待处理</small></div>
-<div class="panel incident-kpi"><span>OFFLINE</span><strong id="offline-count">0</strong><small>离线设备</small></div>
+<section class="filter-bar panel" aria-label="筛选告警">
+  <div class="scope-filters">
+    <select aria-label="业务场景" id="scene">
+      <option value="field">工业互联网</option><option value="building">楼宇自控</option>
+      <option value="home">智慧家居</option><option value="all">全部场景</option>
+    </select>
+    <select aria-label="选择区域" id="zone"></select>
+    <select aria-label="确认状态" id="status">
+      <option value="all">全部活跃</option><option value="pending">待确认</option><option value="ack">已确认</option>
+    </select>
+    <input type="search" aria-label="搜索设备、区域或网关" id="q" placeholder="搜索设备、区域或网关">
+    <button id="clear-filters" type="button">清除筛选</button>
+  </div>
+  <div class="tabs" id="severity-tabs" role="group" aria-label="优先级">
+    <button data-sev="all">全部级别</button>
+    <button data-sev="critical">P1 <span>离线超 60 分钟</span></button>
+    <button data-sev="high">P2 <span>离线 ≤ 60 分钟</span></button>
+    <button data-sev="normal">P3 <span>在线预警</span></button>
+  </div>
 </section>
-<section class="filter-bar panel"><div class="tabs" id="severity-tabs"><button class="active" data-sev="all">全部</button><button data-sev="critical">严重</button><button data-sev="high">高</button><button data-sev="normal">一般</button></div>
-<div class="filter-right"><input aria-label="按设备或网关搜索" id="q" placeholder="搜索设备、区域、网关"/><select aria-label="业务场景" id="scene"><option value="field">工业</option><option value="building">楼宇</option><option value="home">家居</option><option value="all">全部场景</option></select><select aria-label="确认状态" id="status"><option value="open">待确认</option><option value="ack">已确认</option><option value="all">全部活跃</option></select></div>
+<section class="incident-kpis" aria-label="筛选结果">
+  <div class="panel incident-kpi"><span>活跃告警</span><strong id="active-count">0</strong></div>
+  <div class="panel incident-kpi"><span>P1 严重</span><strong id="critical-count">0</strong></div>
+  <div class="panel incident-kpi"><span>离线设备</span><strong id="offline-count">0</strong></div>
+  <div class="panel incident-kpi"><span>已确认</span><strong id="ack-count">0</strong></div>
 </section>
-<section class="incident-layout"><div class="panel table-panel"><div class="panel-head"><div><p class="eyebrow">ACTIVE QUEUE</p><h2>事件队列</h2></div>
-<span class="small-note" id="queue-note">--</span></div>
-<div class="table-wrap"><table><thead><tr><th>级别</th><th>事件</th><th>资产</th><th>区域</th><th>最近上报</th><th>状态</th><th>动作</th></tr></thead><tbody id="incident-list"></tbody></table></div>
-</div>
-<aside class="panel detail-panel"><div class="panel-head"><div><p class="eyebrow">INCIDENT DETAIL</p><h2 id="detail-title">选择一个事件</h2></div>
-<span id="detail-sev" class="sev-pill normal">--</span></div>
-<div id="detail-body" class="detail-body"><div class="empty-detail">点击左侧事件，查看影响范围、根因线索与处置建议。</div>
-</div>
-</aside>
+<section class="incident-layout">
+  <div class="panel table-panel">
+    <div class="panel-head">
+      <h2 id="queue-title">告警队列</h2>
+      <span class="small-note" id="queue-note" role="status">--</span>
+    </div>
+    <div class="table-wrap">
+      <table aria-labelledby="queue-title">
+        <thead><tr><th>级别</th><th>告警设备</th><th class="when">最近上报</th><th class="ack">状态</th><th>操作</th></tr></thead>
+        <tbody id="incident-list"></tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="panel detail-panel" aria-labelledby="detail-title">
+    <div class="panel-head">
+      <h2 id="detail-title" tabindex="-1">告警详情</h2><span id="detail-sev" class="sev-pill">—</span>
+    </div>
+    <div id="detail-body" class="detail-body"></div>
+  </aside>
 </section>
-<section class="panel lifecycle"><div class="panel-head"><div><p class="eyebrow">RESPONSE LIFECYCLE</p><h2>事件处置闭环</h2></div>
-</div>
-<div class="lifecycle-steps"><div class="step active"><i>01</i><b>Detect</b><span>检测到异常</span></div>
-<div class="step active"><i>02</i><b>Acknowledge</b><span>确认责任事件</span></div>
-<div class="step active"><i>03</i><b>Diagnose</b><span>分析根因</span></div>
-<div class="step"><i>04</i><b>Act</b><span>执行运维动作</span></div>
-<div class="step"><i>05</i><b>Recover</b><span>验证恢复</span></div>
-<div class="step"><i>06</i><b>Close</b><span>关闭事件</span></div>
-</div>
-</section>
-<footer class="footer-note">演示版事件中心 · 可进一步接入 MQTT / WebSocket / Workflow / 工单系统，实现真实事件闭环。</footer></main></div>
+<footer class="footer-note">浏览器模拟数据 · 确认记录和工单仅保存在当前浏览器。</footer></main></div>
 <script src="../assets/js/shared-data.js"></script>
 <script src="../assets/js/knowledge-loop.js"></script>
 <script src="../assets/js/ai-operations.js"></script>

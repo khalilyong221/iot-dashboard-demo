@@ -72,7 +72,7 @@ If it is your first visit, start from
 
 | Entry | Page | Purpose |
 |---|---|---|
-| `index.html` | Operations Console | Main entry: 1,000-device picture, scenario switching, live incidents, daily snapshot, AI assistant |
+| `index.html` | Operations Console | Switch scenes, compare offline devices and online warnings by area, and check alerts, work orders and asset records |
 | `demo.html` | From anomaly to knowledge: a complete IoT loop | 3-minute route: anomaly → diagnosis → work order → knowledge capture |
 | `iot-monitor-center.html` | YunShu IoT · Monitoring Center | Single-page monitoring center, handy for sharing as one link |
 | `pages/china-map.html` | Nationwide Device Map | China map with **province / city / county** drill-down, 1,000 devices placed by administrative region and coloured by status; click a device to jump to its record |
@@ -87,25 +87,30 @@ record and expands the AI root-cause panel; `pages/alerts.html?device=…`,
 blast radius and work orders respectively (`device-detail.html` uses `?id=` as its main parameter
 and also accepts `?device=`).
 
-**Demo case device**: the 8 steps in `demo.html` hard-code no device id. At runtime it picks the
-device that is genuinely offline right now and has been offline the longest. Change the data and
-the walkthrough follows — you will never "click through the demo and land on a healthy device".
+**Demo device selection**. The tour starts with the industrial device that has been offline the longest. If all devices are online, it prefers a device with a warning. The walkthrough keeps the selected ID so you can check the same device after recovery.
 
 ---
 
 ## Demo Walkthrough
 
+Try a shift check in the [operations console](https://khalilzheng.cn/iot-dashboard-demo/?scene=field).
+
+1. Areas with the most offline devices appear first. Devices reporting a warning still count as online.
+2. Select an area to filter both the alert queue and the device list. Affected devices appear first in the selected area. Choose 全部区域 (All areas) to return to the full scene.
+3. The queue puts unacknowledged alerts first, then sorts by priority and oldest last report. P1 means offline for more than 60 minutes. P2 covers other offline devices. P3 means online with a warning.
+4. Open an alert to act on it or follow the queue link to see all alerts for that area. Use the nationwide map for province, city and county views.
+
 The 8 steps in `demo.html`, each mapped to a real page and a deep link:
 
 | # | Step | Lands on |
 |---|---|---|
-| 01 | Establish the global picture | `index.html` |
+| 01 | Select an area and check its alerts and devices | `index.html?scene=field` |
 | 02 | Locate it on the nationwide map | `pages/china-map.html?scene=field` |
-| 03 | Pin down the faulty asset | `index.html?device=…#devices` |
+| 03 | Open the device record | `pages/device-detail.html?device=…` |
 | 04 | Confirm the incident context | `pages/alerts.html?device=…` |
-| 05 | Let AI explain it | `index.html?device=…#ai-section` |
+| 05 | Review the evidence for a diagnosis | `index.html?scene=field&device=…#ai-section` |
 | 06 | Check the blast radius | `pages/topology.html?device=…` |
-| 07 | Move to field work | `pages/maintenance.html?device=…&from=demo` |
+| 07 | Check the work order | `pages/maintenance.html?device=…` |
 | 08 | Capture the knowledge afterwards | `pages/maintenance.html?device=…` |
 
 ---
@@ -129,9 +134,9 @@ result written into the knowledge base → the next diagnosis prefers solutions 
 
 | Module | Capability | Entry |
 |---|---|---|
-| Device Monitoring | 1,000-device picture; switch between Industrial Internet / Building Automation / Smart Home / All devices; live incident feed and daily snapshot | `index.html` |
-| Digital Twin Topology | Four-level asset tree (park → zone → gateway → device) linked to a force-directed graph; node inspector shows health, online count, last signal and blast radius | `pages/topology.html` |
-| Alerts and Incidents | Incident context sorted by risk score; reachable directly via `?device=` deep links | `pages/alerts.html` |
+| Device monitoring | Group all devices in the selected industrial, building, home or combined scene by area, floor or room | `index.html` |
+| Asset topology | Inspect the number of devices per gateway, offline counts and other affected devices on the same gateway | `pages/topology.html` |
+| Alerts and incidents | Filter by area, priority and acknowledgement state. Open a specific device with `?device=` | `pages/alerts.html` |
 | Diagnosis | Rule-based priorities using readings, last report and gateway peers | `index.html#ai-section` |
 | Work orders | Pending → Assigned → In progress → Verification → Done. Verification can send work back. | `pages/maintenance.html` |
 | Knowledge Loop | Results (root cause / fix / priority / hours) are written to the knowledge base; diagnosis recalls historical cases from the same zone and the same root cause | `pages/maintenance.html` |
@@ -194,7 +199,7 @@ npm install --no-save --package-lock=false playwright
 node --test --test-concurrency=1 tests/*.test.cjs
 ```
 
-Screenshots below show an earlier build. See the [live demo](https://khalilzheng.cn/iot-dashboard-demo/demo.html) for current interactions.
+The first screenshot shows the updated dashboard. The remaining screenshots show an earlier build. See the [live demo](https://khalilzheng.cn/iot-dashboard-demo/demo.html) for current interactions.
 
 ---
 
@@ -204,9 +209,7 @@ The product UI and all screenshots below are in Chinese; each caption explains w
 
 ### IoT Operations Dashboard
 
-1,000 devices at 97.5% online, switchable between Industrial Internet / Building Automation /
-Smart Home / All devices; park-level device map, live incident feed, device asset table and the
-daily operations snapshot all fit on one screen.
+The industrial scene starts with 1,000 devices and 97.5% connectivity. Select an area in 区域排查 (area comparison), then open an incident in 告警队列 (alert queue).
 
 <p align="center">
 
@@ -318,8 +321,8 @@ order**. The profile and maintenance center share its history and reopen the exi
 - **Storage**: `localStorage` (device model / work orders / knowledge base)
 - **Deployment**: GitHub Pages
 
-Details: device table rows open with keyboard `Enter` / `Space`, map pins and key controls carry
-`aria-label`; the illustrations (banner, architecture diagram) are generated from HTML sources under
+Use `Enter` or `Space` on a device row to open the record.
+The illustrations (banner, architecture diagram) are generated from HTML sources under
 `tools/` with headless Chrome, so they are easy to regenerate and edit.
 
 ---

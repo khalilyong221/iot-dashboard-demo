@@ -70,7 +70,7 @@ python -m http.server 8000
 
 | 入口 | 页面 | 用途 |
 |---|---|---|
-| `index.html` | 智能运维驾驶舱 | 平台主入口：1,000 台设备态势、场景域切换、实时事件、今日运营快照、AI 运维助手 |
+| `index.html` | 智能运维驾驶舱 | 切换场景，按区域排查离线和在线预警，查看对应告警、工单状态与设备档案 |
 | `demo.html` | 从异常到知识：一条完整 IoT 运维闭环 | 3 分钟演示路线，顺着异常 → 诊断 → 工单 → 知识沉淀走一遍 |
 | `iot-monitor-center.html` | 云枢 IoT · 设备监控中心 | 单页完整版监控中心，适合单独分享一条链接 |
 | `pages/china-map.html` | 全国设备分布地图 | 中国地图按**省 / 市 / 县**三级下钻，1,000 台设备按行政区划铺开、按状态着色，点设备直达详情 |
@@ -83,25 +83,30 @@ python -m http.server 8000
 `pages/alerts.html?device=…` / `pages/topology.html?device=…` / `pages/maintenance.html?device=…`
 分别落到事件上下文、影响范围与工单（`device-detail.html` 的主参数是 `?id=`，也兼容 `?device=`）。
 
-**演示案例设备**：`demo.html` 的 8 步动线不写死设备编号，运行时从共享资产模型里挑一台
-当前真正离线、且离线最久的设备。数据一改，动线自动跟着走，不会出现"跟着演示点进去，
-打开的是一台健康设备"。
+**演示案例设备**。打开 `demo.html` 时优先选择离线最久的工业设备。没有离线设备时依次选取在线预警、正常设备。导览期间保留设备编号，复核后可查看同一台设备的恢复情况。
 
 ---
 
 ## 演示动线
 
+先在[驾驶舱](https://khalilzheng.cn/iot-dashboard-demo/?scene=field)试一次区域排查。
+
+1. 按离线数量从高到低查看各区。离线和在线预警分开统计，预警设备仍计入在线数。
+2. 点选一行，告警队列和设备列表会一起切换到该区域。异常设备置顶，选择「全部区域」可重新查看整个场景。
+3. 队列优先显示待确认事件，再按 P1、P2、P3 排列。同级事件中，最后上报时间最早的排在前面。P1 为离线超过 60 分钟，P2 为其余离线，P3 为在线预警。
+4. 点一条告警去告警中心处理，或从队列入口查看所选区域的全部告警。需要按省、市、县定位时再打开全国地图。
+
 `demo.html` 里的 8 步，每一步都对应一个真实页面与一条深链：
 
 | # | 动作 | 落点 |
 |---|---|---|
-| 01 | 建立全局态势 | `index.html` |
+| 01 | 选区域，核对告警队列与设备列表 | `index.html?scene=field` |
 | 02 | 在全国地图上定位 | `pages/china-map.html?scene=field` |
-| 03 | 定位异常资产 | `index.html?device=…#devices` |
+| 03 | 查看设备档案 | `pages/device-detail.html?device=…` |
 | 04 | 确认事件上下文 | `pages/alerts.html?device=…` |
-| 05 | 让 AI 给出解释 | `index.html?device=…#ai-section` |
+| 05 | 核对辅助诊断的依据 | `index.html?scene=field&device=…#ai-section` |
 | 06 | 查看影响范围 | `pages/topology.html?device=…` |
-| 07 | 进入现场处置 | `pages/maintenance.html?device=…&from=demo` |
+| 07 | 跟进维修工单 | `pages/maintenance.html?device=…` |
 | 08 | 完成后沉淀知识 | `pages/maintenance.html?device=…` |
 
 ---
@@ -124,9 +129,9 @@ with no backend.
 
 | 模块 | 能力 | 入口 |
 |---|---|---|
-| 设备监控 | 1,000 台设备态势；按工业互联网 / 楼宇自控 / 智慧家居 / 全部设备切换场景域；实时事件流与运营快照 | `index.html` |
-| 数字孪生拓扑 | 园区 → 区域 → 网关 → 设备四级资产树，与力导向图联动；节点检查器给出健康度、在线数、最近信号与影响范围 | `pages/topology.html` |
-| 告警与事件 | 按风险分排序的事件上下文，可带 `?device=` 深链直接落到某台设备 | `pages/alerts.html` |
+| 设备监控 | 在工业、楼宇、家居和全部设备之间切换，按区域、楼层或房间汇总当前场景的全部设备 | `index.html` |
+| 数字孪生拓扑 | 选择网关查看下挂设备数和离线数，核对同网关设备是否一起出现异常 | `pages/topology.html` |
+| 告警与事件 | 按区域、优先级和确认状态筛选，使用 `?device=` 直接查看对应设备的事件 | `pages/alerts.html` |
 | 辅助诊断 | 根据最近上报、信号、温度和同网关设备状态给出排查顺序与建议 | `index.html#ai-section` |
 | 工单与现场处置 | 待处理 → 已分派 → 处理中 → 待验证 → 已完成。验证时可以退回处理 | `pages/maintenance.html` |
 | 知识闭环 | 处置结果（根因 / 方案 / 优先级 / 工时）写入知识库；AI 诊断时召回同区域、同根因的历史案例 | `pages/maintenance.html` |
@@ -186,7 +191,7 @@ npm install --no-save --package-lock=false playwright
 node --test --test-concurrency=1 tests/*.test.cjs
 ```
 
-下文保留了早期版本截图。当前交互及统计以[在线演示](https://khalilzheng.cn/iot-dashboard-demo/demo.html)为准。
+下方首图展示新版驾驶舱，其他截图保留了早期版本。当前交互及统计以[在线演示](https://khalilzheng.cn/iot-dashboard-demo/demo.html)为准。
 
 ---
 
@@ -194,8 +199,7 @@ node --test --test-concurrency=1 tests/*.test.cjs
 
 ### IoT Operations Dashboard
 
-1,000 台设备 / 97.5% 在线率，按工业互联网 · 楼宇自控 · 智慧家居 · 全部设备四个场景域切换；
-园区设备态势图、实时事件流、设备资产表与今日运营快照都在同一屏内。
+工业场景初始有 1,000 台设备，在线率 97.5%。在「区域排查」找出离线集中的区域，再从「告警队列」进入具体事件。
 
 <p align="center">
 
@@ -303,7 +307,7 @@ node --test --test-concurrency=1 tests/*.test.cjs
 - **存储**：`localStorage`（设备模型 / 工单 / 知识库）
 - **部署**：GitHub Pages
 
-细节上：设备表行支持键盘 `Enter` / `Space` 打开档案，地图散点与关键按钮都带 `aria-label`；
+设备表行支持键盘 `Enter` / `Space` 打开档案。
 配图（头图、架构图）由 `tools/` 下的 HTML 源文件配合无头 Chrome 截图生成，便于复现与修改。
 
 ---

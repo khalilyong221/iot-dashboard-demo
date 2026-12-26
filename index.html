@@ -1,42 +1,72 @@
 <!doctype html><html lang="zh-CN">
-<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#06101d"/><title>IoT Operations Center · AI 运维平台</title><link rel="stylesheet" href="assets/css/dashboard-v2.css"/><link rel="stylesheet" href="assets/css/ai-operations.css"/><link rel="stylesheet" href="assets/css/knowledge-loop.css"/></head>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#06101d"/><title>运维总览 · IoT Control</title><link rel="stylesheet" href="assets/css/dashboard-v2.css"/><link rel="stylesheet" href="assets/css/ai-operations.css"/><link rel="stylesheet" href="assets/css/knowledge-loop.css"/><link rel="stylesheet" href="assets/css/overview.css"/></head>
 <body><div class="shell">
-<aside class="sidebar"><div class="brand"><div class="brand-mark">IO</div><div><strong>IoT CONTROL</strong><span>AI OPERATIONS CENTER</span></div></div>
-<nav class="nav"><a class="nav-item active" href="#overview"><span>▦</span>总览</a><a class="nav-item" href="#devices"><span>◉</span>设备 <b id="nav-device-count">1000</b></a><a class="nav-item" href="pages/alerts.html"><span>!</span>告警 <b id="nav-alert-count">0</b></a><a class="nav-item" href="pages/maintenance.html"><span>☷</span>工单</a><a class="nav-item" href="pages/analytics.html"><span>◒</span>分析</a><a class="nav-item" href="pages/topology.html"><span>⌖</span>拓扑</a><a class="nav-item" href="pages/china-map.html"><span>▩</span>全国设备分布</a><a class="nav-item ai-nav" href="#ai-section"><span>AI</span>AI 助手</a><a class="nav-item" href="demo.html"><span>▶</span>3 分钟演示</a><a class="nav-item" href="iot-monitor-center.html"><span>⊞</span>监控中心</a></nav><div class="side-status"><span class="pulse"></span><div><strong>本地演示</strong><small id="domain-label">设备数据模拟</small></div></div><div class="side-footer">PORTFOLIO BUILD · 2026</div></aside>
+<aside class="sidebar"><div class="brand"><div class="brand-mark" data-glyph="logo"></div><div><strong>IoT CONTROL</strong><span>智能运维平台</span></div></div>
+<nav class="nav"><a class="nav-item active" href="#overview"><span data-glyph="grid"></span>总览</a><a class="nav-item" href="#devices"><span data-glyph="server"></span>设备 <b id="nav-device-count">1000</b></a><a class="nav-item" href="pages/alerts.html"><span data-glyph="bell"></span>告警 <b id="nav-alert-count">0</b></a><a class="nav-item" href="pages/maintenance.html"><span data-glyph="ticket"></span>工单</a><a class="nav-item" href="pages/analytics.html"><span data-glyph="chart"></span>分析</a><a class="nav-item" href="pages/topology.html"><span data-glyph="topology"></span>拓扑</a><a class="nav-item" href="pages/china-map.html"><span data-glyph="map"></span>全国分布</a><a class="nav-item ai-nav" href="#ai-section"><span data-glyph="spark"></span>诊断助手</a><a class="nav-item" href="demo.html"><span data-glyph="play"></span>3 分钟演示</a><a class="nav-item" href="iot-monitor-center.html"><span data-glyph="screen"></span>监控中心</a></nav><div class="side-status"><span class="pulse"></span><div><strong>本地演示</strong><small id="domain-label">设备数据模拟</small></div></div><div class="side-footer"></div></aside>
 <main class="main" id="overview">
-<header class="topbar"><div><p class="eyebrow">IOT / OPERATIONS / COMMAND CENTER</p><h1>智能运维驾驶舱</h1><p class="top-desc">设备态势、异常事件、能耗与 AI 诊断的一体化工作台</p></div><div class="top-actions"><span class="live"><i></i>模拟数据</span><span class="clock" id="last-updated">--</span><button class="icon-btn" id="refresh-btn" aria-label="刷新驾驶舱">↻</button></div></header>
-<section class="scene-switch" id="scene-switch"><div class="scene-top"><div class="scene-title"><p class="eyebrow">SCENARIO SWITCH</p><h2>场景切换</h2></div><div class="scene-tabs" id="scene-tabs"></div></div><p class="scene-desc" id="scene-desc">--</p></section>
-<section class="metrics">
-<div class="metric primary"><div><span>设备总数</span><strong id="total">0</strong><small>逻辑设备 / 多区域</small></div><em>ASSET</em></div>
-<div class="metric"><div><span>在线设备</span><strong id="online">0</strong><small id="online-rate">--</small></div><em class="ok">ONLINE</em></div>
-<div class="metric"><div><span>异常设备</span><strong id="warning">0</strong><small>在线但需关注</small></div><em class="warn">RISK</em></div>
-<div class="metric"><div><span>活跃告警</span><strong id="timeout">0</strong><small id="critical-rate">--</small></div><em class="alarm">INCIDENT</em></div>
-<div class="metric"><div><span>正常设备占比</span><strong id="healthy">--</strong><small id="healthy-count">--</small></div><em class="ok">HEALTH</em></div></section>
-<section class="command-grid">
-<div class="panel hero-map" id="topology">
-<div class="panel-head"><div><p class="eyebrow">LIVE TOPOLOGY</p><h2 id="map-title">园区设备态势</h2></div><div class="map-tools"><a class="map-global" id="map-global" href="pages/china-map.html"><span>⌖</span>全国设备分布</a><span class="legend-chip"><i class="dot online-dot"></i>在线</span><span class="legend-chip"><i class="dot warning-dot"></i>异常</span><span class="legend-chip"><i class="dot offline-dot"></i>离线</span></div></div><div class="map-stage" id="device-map"></div><div class="map-footer"><span id="map-zones">● 5 个区域</span><span id="map-gateways">● 18 个网关</span><span id="map-total">● 1000 个逻辑设备</span><span id="map-health">网络健康 --</span></div></div>
-<aside class="panel incident-panel" id="alerts-section">
-<div class="panel-head"><div><p class="eyebrow">INCIDENT COMMAND</p><h2>实时事件</h2></div><span class="count-pill" id="alert-count">0 ACTIVE</span></div><div class="severity-row"><span>严重 <b id="sev-critical">0</b></span><span>高 <b id="sev-high">0</b></span><span>一般 <b id="sev-normal">0</b></span></div><div id="alerts" class="alerts"></div><a class="panel-link" id="show-alerts" href="pages/alerts.html">进入告警中心 →</a></aside></section>
-<div class="section-title-row"><div><p class="eyebrow">OPERATION SNAPSHOT</p><h2>今日运营快照</h2></div><span class="date-chip">实时模拟数据 · Demo</span></div>
-<section class="snapshot-grid">
-<div class="panel snapshot-card"><div class="mini-head"><span>在线率</span><strong id="network-health">--</strong></div><div class="progress"><i id="health-bar"></i></div><div class="mini-meta"><span>在线含告警设备</span><span id="connected-count">--</span></div></div>
-<div class="panel snapshot-card"><div class="mini-head"><span>在线设备均温</span><strong id="avg-temp">--</strong></div><div class="sparkline" id="sparkline"></div><div class="mini-meta"><span>温度有效</span><span id="temp-count">--</span></div></div>
-<div class="panel snapshot-card"><div class="mini-head"><span>最近上报</span><strong id="activity-count">--</strong></div><div class="activity-bars" id="activity-bars"></div><div class="mini-meta"><span>近 5 分钟</span><span>在线设备</span></div></div>
-<div class="panel snapshot-card"><div class="mini-head"><span>今日估算能耗</span><strong><span id="kwh">--</span> <small>kWh</small></strong></div><div class="energy-bars" id="energy-bars"></div><div class="mini-meta"><span>按在线设备估算</span><span>模拟</span></div></section>
-<section class="analytics-grid" id="analytics">
-<div class="panel chart-panel">
-<div class="panel-head"><div><p class="eyebrow">HEALTH TREND</p><h2>在线率趋势</h2></div><span class="small-note">24 小时模拟曲线</span></div><div class="big-chart" id="health-chart"></div><div class="chart-axis"><span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span></div></div>
-<div class="panel rank-panel">
-<div class="panel-head"><div><p class="eyebrow">RISK RANKING</p><h2>高风险设备 TOP 5</h2></div></div><div id="risk-ranking" class="risk-list"></div></section>
-<div class="section-title-row ops-title"><div><p class="eyebrow">ASSET OPERATIONS</p><h2>设备资产中心</h2><span class="muted">搜索、筛选、查看数字档案与最近运维行为</span></div><div class="device-controls"><input id="search" aria-label="搜索设备" type="search" placeholder="搜索设备 / ID / 区域 / 网关"/><select id="status-filter" aria-label="设备状态"><option value="all">全部状态</option><option value="online">在线（含异常）</option><option value="healthy">正常</option><option value="warning">异常</option><option value="offline">离线</option></select></div></div>
-<section class="panel device-panel" id="devices"><div class="table-wrap"><table><thead><tr><th>设备资产</th><th>状态</th><th>信号</th><th>温度</th><th>电量</th><th>最近上报</th><th>健康度</th><th></th></tr></thead><tbody id="device-list"></tbody></table></div>
-<div class="table-footer"><span>第 <b id="shown-count">0</b> 台 · 共 <b id="filtered-count">0</b> 台匹配</span><div class="pagination"><button id="prev-page" class="icon-btn" aria-label="上一页">‹</button><span aria-live="polite" id="page-count"></span><button id="next-page" class="icon-btn" aria-label="下一页">›</button></div></div></section>
+<header class="desk-top">
+  <h1>运维总览</h1>
+  <div id="scene-tabs" role="group" aria-label="切换场景"></div>
+  <div class="sync"><span class="sim">模拟数据</span><time id="last-updated"></time>
+    <button type="button" id="refresh-btn" aria-label="刷新总览" data-glyph="refresh"></button>
+  </div>
+</header>
+<section class="fleet" aria-label="当前场景的设备和告警">
+  <button type="button" data-summary="all"><span class="stat-head"><i data-glyph="server"></i>设备总数</span>
+    <strong id="total">—</strong><small id="fleet-scope"></small></button>
+  <button type="button" data-summary="online"><span class="stat-head"><i data-glyph="pulse"></i>在线设备</span>
+    <strong id="online">—</strong><small>在线率 <b id="network-health"></b></small></button>
+  <button type="button" data-summary="offline"><span class="stat-head"><i data-glyph="disconnect"></i>离线设备</span>
+    <strong id="offline">—</strong><small id="over-hour"></small></button>
+  <button type="button" data-summary="warning"><span class="stat-head"><i data-glyph="alert"></i>在线预警</span>
+    <strong id="warning">—</strong><small>已计入在线设备</small></button>
+  <button type="button" data-summary="pending"><span class="stat-head"><i data-glyph="bell"></i>待确认告警</span>
+    <strong id="pending-count">—</strong><small>活跃告警共 <b id="timeout"></b> 条</small></button>
+</section>
+<div class="dispatch">
+  <section id="topology" class="desk-panel zones" aria-labelledby="zone-title">
+    <div class="desk-heading">
+      <h2 id="zone-title">区域排查</h2>
+      <select id="zone-choice" aria-label="选择排查范围"></select>
+      <a class="text-action" id="map-global" href="pages/china-map.html"><i data-glyph="map"></i>全国分布</a>
+    </div>
+    <div class="zone-tools">
+      <span id="zone-help">点选区域，联动告警和设备列表</span>
+      <select id="zone-sort" aria-label="区域排序"><option value="offline">离线优先</option><option value="warning">预警优先</option><option value="zone">按名称</option></select>
+    </div>
+    <div class="zone-line zone-labels"><span id="column-name">区域 / 设备数</span><span>异常设备分布</span>
+      <span class="offline-key">离线</span><span class="warning-key">预警</span><span></span>
+    </div>
+    <div id="zone-list" role="group" aria-label="选择排查范围"></div>
+    <div id="zone-hint"></div>
+  </section>
+  <section id="alerts-section" class="desk-panel queue" aria-labelledby="queue-title" tabindex="-1">
+    <div class="desk-heading">
+      <h2 id="queue-title">告警队列</h2><span id="queue-scope"></span>
+      <select id="ack-filter" aria-label="确认状态"><option value="all">全部状态</option><option value="pending">待确认</option><option value="ack">已确认</option></select>
+    </div>
+    <div id="queue-filters" role="group" aria-label="按优先级筛选"></div>
+    <div id="alerts" aria-live="polite"></div>
+    <div class="queue-foot"><span id="queue-count"></span><a id="show-alerts" class="text-action" href="pages/alerts.html">进入告警中心 <i data-glyph="arrow"></i></a></div>
+  </section>
+</div>
+<section class="asset-section" id="devices" tabindex="-1" aria-label="设备和工单">
+  <div id="scoped-readings"></div>
+  <div class="assets-head"><h2>设备列表</h2><span id="asset-scope"></span>
+<div class="device-controls"><input id="search" aria-label="搜索设备" type="search" placeholder="搜索设备、编号或网关"/><select id="status-filter" aria-label="设备状态"><option value="all">全部状态</option><option value="online">在线（含预警）</option><option value="healthy">正常</option><option value="warning">在线预警</option><option value="offline">离线</option></select></div></div>
+<div class="panel device-panel"><div class="table-wrap"><table><thead><tr><th>设备资产</th><th>状态</th><th>信号</th><th>温度</th><th>电量</th><th>最近上报</th><th>健康度</th><th></th></tr></thead><tbody id="device-list"></tbody></table></div>
+<div class="table-footer"><span>第 <b id="shown-count">0</b> 台 · 共 <b id="filtered-count">0</b> 台匹配</span><div class="pagination"><button id="prev-page" class="icon-btn" aria-label="上一页">‹</button><span aria-live="polite" id="page-count"></span><button id="next-page" class="icon-btn" aria-label="下一页">›</button></div></div></div></section>
+
+<div class="insights">
+  <section class="desk-panel rank-panel"><div class="desk-heading"><h2>设备风险排行</h2><span>按状态、信号和重启次数评分</span></div><div id="risk-ranking" class="risk-list"></div></section>
 <section class="ai-workspace" id="ai-section">
-<div class="panel ai-hero"><div class="ai-head"><div><p class="eyebrow">AI OPERATIONS ASSISTANT</p><h2>设备诊断助手</h2><p>按当前场景的模拟数据和预设规则分析。输入设备编号，或查看区域网络和风险排行。</p></div><span class="ai-badge">AI</span></div><div class="prompt-chips"><button data-prompt="__CASE__ 设备状态如何？">__CASE__ 设备状态如何？</button><button data-prompt="找出今天风险最高的设备">找出今天风险最高的设备</button><button data-prompt="哪个区域的网络最不稳定？">哪个区域的网络最不稳定？</button></div><div class="ai-console"><div class="ai-input-row"><input id="ai-input" aria-label="诊断问题" placeholder="输入运维问题，例如：为什么 __CASE__ 经常掉线？"/><button id="ai-run" class="primary-btn">运行分析 →</button></div><div id="ai-result" class="ai-result"><span class="ai-placeholder">选择一个问题，开始 AI 运维分析。</span></div></div></div></section>
-<footer class="footer-note">Portfolio build · 浏览器模拟 IoT 数据流与事件闭环；真实项目可替换为 MQTT / WebSocket / HTTP API / 时序数据库，并接入真实 AI 服务。</footer></main></div><div id="detail-modal" aria-labelledby="modal-name" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card detail-card"><button id="close-modal" aria-label="关闭设备详情" class="close">×</button><div class="modal-top"><div><p class="eyebrow">DIGITAL ASSET PROFILE</p><h2 id="modal-name">设备</h2><p id="modal-id" class="modal-id"></p></div><span id="modal-status-badge" class="status-badge online">ONLINE</span></div><div class="hero-stats"><div><span>状态</span><strong id="modal-status">--</strong></div><div><span>信号</span><strong id="modal-signal">--</strong></div><div><span>温度</span><strong id="modal-temperature">--</strong></div><div><span>电量</span><strong id="modal-battery">--</strong></div></div><div class="profile-grid"><div><span>设备类型</span><strong id="modal-type">--</strong></div><div><span>网关</span><strong id="modal-gateway">--</strong></div><div><span>协议</span><strong id="modal-protocol">--</strong></div><div><span>固件版本</span><strong id="modal-firmware">--</strong></div></div><div id="offline-reason" class="reason-box hidden"><div class="reason-title">ROOT CAUSE ANALYSIS</div><strong id="reason-main">--</strong><p id="reason-detail">--</p></div><div class="detail-section"><div class="section-title">TELEMETRY TREND <span>近 8 次</span></div><div id="trend-bars" class="trend-bars"></div></div><div class="detail-section"><div class="section-title">OPERATION TIMELINE</div><div id="timeline" class="timeline"></div></div><div class="detail-section"><div class="section-title">DEVICE ACTIONS</div>
-<div class="action-row"><button id="reconnect-btn" class="action primary">↻ 重新连接</button><button id="restart-btn" class="action">⟳ 重启设备</button><button id="history-btn" class="action">◷ 历史数据</button><a id="full-profile" class="action">完整档案</a><button id="open-ai-diagnosis" class="action primary">✦ AI 根因分析</button></div><div id="action-message" class="action-message"></div></div><div id="history-panel" class="history-panel hidden"></div></div></div>
+<div class="panel ai-hero"><div class="ai-head"><div><p class="eyebrow">规则分析</p><h2>设备诊断助手</h2><p>按当前场景的模拟数据和预设规则分析。输入设备编号，或查看区域网络和风险排行。</p></div><span class="ai-badge">AI</span></div><div class="prompt-chips"><button data-prompt="__CASE__ 设备状态如何？">__CASE__ 设备状态如何？</button><button data-prompt="找出今天风险最高的设备">找出今天风险最高的设备</button><button data-prompt="哪个区域的网络最不稳定？">哪个区域的网络最不稳定？</button></div><div class="ai-console"><div class="ai-input-row"><input id="ai-input" aria-label="诊断问题" placeholder="输入运维问题，例如：为什么 __CASE__ 经常掉线？"/><button id="ai-run" class="primary-btn">运行分析 →</button></div><div id="ai-result" class="ai-result"><span class="ai-placeholder">选择一个问题，开始 AI 运维分析。</span></div></div></div></section>
+</div>
+<footer class="footer-note">Portfolio build · 浏览器模拟 IoT 数据流与事件闭环；真实项目可替换为 MQTT / WebSocket / HTTP API / 时序数据库，并接入真实 AI 服务。</footer></main></div><div id="detail-modal" aria-labelledby="modal-name" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card detail-card"><button id="close-modal" aria-label="关闭设备详情" class="close">×</button><div class="modal-top"><div><p class="eyebrow">设备档案</p><h2 id="modal-name">设备</h2><p id="modal-id" class="modal-id"></p></div><span id="modal-status-badge" class="status-badge online">ONLINE</span></div><div class="hero-stats"><div><span>状态</span><strong id="modal-status">--</strong></div><div><span>信号</span><strong id="modal-signal">--</strong></div><div><span>温度</span><strong id="modal-temperature">--</strong></div><div><span>电量</span><strong id="modal-battery">--</strong></div></div><div class="profile-grid"><div><span>设备类型</span><strong id="modal-type">--</strong></div><div><span>网关</span><strong id="modal-gateway">--</strong></div><div><span>协议</span><strong id="modal-protocol">--</strong></div><div><span>固件版本</span><strong id="modal-firmware">--</strong></div></div><div id="offline-reason" class="reason-box hidden"><div class="reason-title">排查线索</div><strong id="reason-main">--</strong><p id="reason-detail">--</p></div><div class="detail-section"><div class="section-title">温度趋势 <span>近 8 次</span></div><div id="trend-bars" class="trend-bars"></div></div><div class="detail-section"><div class="section-title">上报记录</div><div id="timeline" class="timeline"></div></div><div class="detail-section"><div class="section-title">设备操作</div>
+<div class="action-row"><button id="reconnect-btn" class="action primary">↻ 重新连接</button><button id="restart-btn" class="action">⟳ 重启设备</button><button id="history-btn" class="action">◷ 历史数据</button><a id="case-link" class="action">查看告警</a><a id="full-profile" class="action">完整档案</a><button id="open-ai-diagnosis" class="action primary">✦ 辅助诊断</button></div><div id="action-message" class="action-message"></div></div><div id="history-panel" class="history-panel hidden"></div></div></div>
 <script src="assets/js/shared-data.js"></script>
 <script src="assets/js/knowledge-loop.js"></script>
 <script src="assets/js/dashboard-enhance.js"></script>
+<script src="assets/js/overview-icons.js"></script>
 <script src="assets/js/dashboard-app.js"></script>
 <script src="assets/js/ai-operations.js"></script></body></html>
